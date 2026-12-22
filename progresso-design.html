@@ -1,0 +1,3380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progresso — College Project Progress Tracker · UI Design System &amp; 19-Screen Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       PROGRESSO DESIGN TOKENS
+       Strict Monochrome Chrome + High-Chroma RGB Progress & Highlight Signals
+       ========================================================================= */
+    :root {
+      /* Monochrome Neutral Ramp */
+      --neutral-0: #FFFFFF;
+      --neutral-50: #FAFAFA;
+      --neutral-100: #F4F4F5;
+      --neutral-150: #ECECEE;
+      --neutral-200: #E4E4E7;
+      --neutral-300: #D4D4D8;
+      --neutral-400: #A1A1AA;
+      --neutral-500: #71717A;
+      --neutral-600: #52525B;
+      --neutral-700: #3F3F46;
+      --neutral-800: #27272A;
+      --neutral-900: #18181B;
+      --neutral-950: #0D0D0F;
+
+      /* Semantic Chrome (Strictly Monochrome) */
+      --bg-canvas: var(--neutral-100);
+      --bg-surface: var(--neutral-0);
+      --bg-subtle: var(--neutral-150);
+      --bg-header: var(--neutral-950);
+      --bg-action: var(--neutral-950);
+      --bg-action-hover: var(--neutral-800);
+
+      --ink-primary: var(--neutral-950);
+      --ink-secondary: var(--neutral-600);
+      --ink-muted: var(--neutral-500);
+      --ink-placeholder: var(--neutral-400);
+      --ink-inverse: var(--neutral-0);
+      --ink-inverse-muted: var(--neutral-400);
+
+      --border-subtle: var(--neutral-200);
+      --border-default: var(--neutral-300);
+      --border-strong: var(--neutral-950);
+
+      /* RGB High-Chroma Indicators ONLY (Progress bars, live dots, status highlights) */
+      --rgb-green: #16A34A;
+      --rgb-green-bright: #22C55E;
+      --rgb-green-tint: #DCFCE7;
+      --rgb-blue: #2563EB;
+      --rgb-blue-bright: #3B82F6;
+      --rgb-blue-tint: #DBEAFE;
+      --rgb-red: #DC2626;
+      --rgb-red-bright: #EF4444;
+      --rgb-red-tint: #FEE2E2;
+      --rgb-amber: #D97706;
+      --rgb-amber-bright: #F59E0B;
+      --rgb-amber-tint: #FEF3C7;
+      --rgb-cyan: #0891B2;
+      --rgb-cyan-tint: #CFFAFE;
+      --rgb-violet: #7C3AED;
+      --rgb-violet-tint: #EDE9FE;
+      --track-bg: var(--neutral-200);
+
+      /* Typography */
+      --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Radii & Spacing */
+      --r-sm: 6px;
+      --r-md: 8px;
+      --r-lg: 12px;
+      --r-xl: 14px;
+      --r-pill: 999px;
+      --transition: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* =========================================================================
+       DESIGN STUDIO INSPECTOR BAR (Floating/Sticky Top Spec Switcher)
+       ========================================================================= */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: #141417;
+      border-bottom: 1px solid #2A2A30;
+      color: #E4E4E7;
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .studio-bar.hidden { display: none; }
+    .studio-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .studio-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+    }
+    .rgb-trio {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .rgb-trio span {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .studio-divider {
+      width: 1px;
+      height: 18px;
+      background: #2E2E36;
+    }
+    .studio-select {
+      background: #1F1F24;
+      color: #FFFFFF;
+      border: 1px solid #34343D;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      max-width: 340px;
+    }
+    .studio-select:hover, .studio-select:focus { border-color: #71717A; }
+    .studio-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .studio-pill {
+      background: transparent;
+      color: #A1A1AA;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+    .studio-pill:hover { color: #FFFFFF; background: #232329; }
+    .studio-pill.active {
+      background: #27272E;
+      color: #FFFFFF;
+      border-color: #3F3F46;
+    }
+    .studio-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .studio-btn {
+      background: #1F1F24;
+      color: #E4E4E7;
+      border: 1px solid #34343D;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .studio-btn:hover { background: #2A2A32; color: #FFFFFF; }
+    .studio-reopen {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 950;
+      background: var(--neutral-950);
+      color: var(--neutral-0);
+      border: 1px solid var(--neutral-700);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .studio-reopen.visible { display: inline-flex; }
+
+    /* =========================================================================
+       PRODUCT TOPBAR (Matches Reference #1-#4 Deep Monochrome Header)
+       ========================================================================= */
+    .app-header {
+      background: var(--bg-header);
+      color: var(--ink-inverse);
+      min-height: 74px;
+      padding: 14px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink-inverse);
+    }
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--ink-inverse-muted);
+      line-height: 1.3;
+    }
+    .role-mode-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #1C1C21;
+      border: 1px solid #2E2E36;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #F4F4F5;
+    }
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #A1A1AA;
+      padding: 8px 14px;
+      border-radius: var(--r-md);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .nav-tab:hover { color: #FFFFFF; background: #1B1B20; }
+    .nav-tab.active {
+      background: #24242A;
+      color: #FFFFFF;
+      border-color: #34343D;
+      font-weight: 600;
+    }
+    .nav-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #18181B;
+      color: #D4D4D8;
+    }
+    .btn-signout {
+      background: var(--neutral-0);
+      color: var(--ink-primary);
+      border: 1px solid transparent;
+      border-radius: var(--r-md);
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-signout:hover { background: var(--neutral-200); }
+
+    /* =========================================================================
+       LAYOUT CONTAINER & CARDS (Crisp 1px Monochrome Borders, Zero Bloat)
+       ========================================================================= */
+    .workspace-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 36px 56px;
+    }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-xl);
+      padding: 22px 24px;
+    }
+    .card-tight { padding: 18px 20px; }
+    .card-subtle {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-lg);
+      padding: 14px 16px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+    .card-subtitle {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin: 2px 0 0;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 0 0 12px;
+    }
+    .screen-header-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .screen-h1 {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      margin: 0;
+    }
+    .screen-desc {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 4px 0 0;
+    }
+
+    /* Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .grid-admin {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 20px;
+      align-items: start;
+    }
+    .grid-guide {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 340px;
+      gap: 20px;
+      align-items: start;
+    }
+    .grid-student {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 370px;
+      gap: 20px;
+      align-items: start;
+    }
+    .stack-16 { display: flex; flex-direction: column; gap: 16px; }
+    .stack-20 { display: flex; flex-direction: column; gap: 20px; }
+    .stack-12 { display: flex; flex-direction: column; gap: 12px; }
+    .stack-8 { display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .row-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* =========================================================================
+       BUTTONS, INPUTS, SELECTS, TEXTAREAS (Strict Monochrome)
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: var(--r-md);
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .btn:focus-visible { outline: 2px solid var(--neutral-950); outline-offset: 2px; }
+    .btn-primary {
+      background: var(--bg-action);
+      color: var(--ink-inverse);
+    }
+    .btn-primary:hover { background: var(--bg-action-hover); }
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border-color: var(--border-default);
+    }
+    .btn-secondary:hover { background: var(--neutral-50); border-color: var(--neutral-500); }
+    .btn-subtle {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+    .btn-subtle:hover { background: var(--neutral-200); }
+    .btn-danger {
+      background: var(--rgb-red-tint);
+      color: var(--rgb-red);
+      border-color: #FECACA;
+    }
+    .btn-danger:hover { background: #FECACA; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn-xs { padding: 4px 9px; font-size: 11.5px; }
+    .btn-full { width: 100%; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--r-md);
+      padding: 9px 12px;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+      outline: none;
+      transition: var(--transition);
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px rgba(13, 13, 15, 0.08);
+    }
+    .input::placeholder, .textarea::placeholder { color: var(--ink-placeholder); }
+    .textarea { resize: vertical; min-height: 92px; }
+
+    /* Segmented Controls / Filter Pills */
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-default);
+      border-radius: var(--r-md);
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .seg-btn:hover { border-color: var(--neutral-600); }
+    .seg-btn.active {
+      background: var(--neutral-950);
+      color: var(--neutral-0);
+      border-color: var(--neutral-950);
+    }
+
+    /* =========================================================================
+       RGB PROGRESS BARS & STATUS BADGES (ONLY High-Saturation Color Layer)
+       ========================================================================= */
+    .progress-item { display: flex; flex-direction: column; gap: 6px; }
+    .progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .progress-label { font-weight: 500; color: var(--ink-primary); }
+    .progress-pct {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--r-pill);
+      background: var(--track-bg);
+      overflow: hidden;
+    }
+    .progress-track-lg { height: 10px; }
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--r-pill);
+      transition: width 300ms ease, background-color 200ms ease;
+    }
+    .rgb-green { background: var(--rgb-green); }
+    .rgb-blue { background: var(--rgb-blue); }
+    .rgb-red { background: var(--rgb-red); }
+    .rgb-amber { background: var(--rgb-amber); }
+    .rgb-cyan { background: var(--rgb-cyan); }
+    .rgb-violet { background: var(--rgb-violet); }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-green { background: var(--rgb-green-bright); }
+    .dot-blue { background: var(--rgb-blue-bright); }
+    .dot-red { background: var(--rgb-red-bright); }
+    .dot-amber { background: var(--rgb-amber-bright); }
+    .dot-cyan { background: var(--rgb-cyan); }
+    .dot-violet { background: var(--rgb-violet); }
+    .dot-neutral { background: var(--neutral-400); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--rgb-green-tint); color: var(--rgb-green); }
+    .badge-blue { background: var(--rgb-blue-tint); color: var(--rgb-blue); }
+    .badge-red { background: var(--rgb-red-tint); color: var(--rgb-red); }
+    .badge-amber { background: var(--rgb-amber-tint); color: var(--rgb-amber); }
+    .badge-cyan { background: var(--rgb-cyan-tint); color: var(--rgb-cyan); }
+    .badge-violet { background: var(--rgb-violet-tint); color: var(--rgb-violet); }
+    .badge-neutral { background: var(--bg-subtle); color: var(--ink-secondary); }
+
+    /* KPI Stat Card */
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-xl);
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .stat-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stat-value {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    table.data-table th {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13.5px;
+      color: var(--ink-primary);
+      vertical-align: middle;
+    }
+    table.data-table tr:last-child td { border-bottom: none; }
+    table.data-table tbody tr:hover { background: var(--neutral-50); }
+
+    /* Join Code Pill */
+    .join-code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 6px 8px 6px 14px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+    .join-code-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: 0.03em;
+    }
+
+    /* Group Selector List (Guide Rail) */
+    .group-tile {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: var(--transition);
+    }
+    .group-tile:hover { border-color: var(--neutral-600); }
+    .group-tile.active {
+      background: var(--neutral-950);
+      border-color: var(--neutral-950);
+      color: var(--neutral-0);
+    }
+    .group-tile-title { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .group-tile-meta { font-size: 12px; color: var(--ink-muted); }
+    .group-tile.active .group-tile-meta { color: var(--neutral-400); }
+
+    /* Student Tag Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Range Slider (Monochrome track, RGB thumb/accent via style) */
+    input[type="range"].rgb-slider {
+      width: 100%;
+      accent-color: var(--neutral-950);
+      cursor: pointer;
+    }
+
+    /* Auth Layout */
+    .auth-stage {
+      max-width: 1040px;
+      margin: 44px auto;
+      padding: 0 24px 60px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+    .auth-single {
+      max-width: 620px;
+      margin: 44px auto;
+      padding: 0 24px 60px;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 980;
+      background: rgba(13, 13, 15, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-xl);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Inline Spec Card / Screen Map */
+    .screen-map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .screen-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-lg);
+      padding: 16px 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: var(--transition);
+      text-align: left;
+    }
+    .screen-card:hover {
+      border-color: var(--neutral-950);
+      transform: translateY(-1px);
+    }
+    .screen-card-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .screen-card-title { font-size: 14.5px; font-weight: 600; color: var(--ink-primary); }
+    .screen-card-desc { font-size: 12.5px; color: var(--ink-secondary); line-height: 1.45; }
+
+    /* Swatch Grid (Foundations) */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .swatch-box {
+      height: 46px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 6px;
+    }
+
+    /* Timeline / History */
+    .timeline { display: flex; flex-direction: column; gap: 14px; }
+    .timeline-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .timeline-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .timeline-dot-col {
+      padding-top: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Strict Role Permission Notice Banner */
+    .role-guard-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-lg);
+      padding: 10px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--neutral-950);
+      color: var(--neutral-0);
+      padding: 10px 18px;
+      border-radius: var(--r-pill);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 200ms ease;
+      z-index: 1000;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .step-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--neutral-50);
+      font-size: 12px;
+    }
+    .step-item.active {
+      border-color: var(--neutral-950);
+      background: var(--bg-surface);
+    }
+    .step-item.done {
+      border-color: #BBF7D0;
+      background: var(--rgb-green-tint);
+    }
+
+    /* Stacked RGB Bar */
+    .stacked-bar {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--track-bg);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1180px) {
+      .grid-guide { grid-template-columns: 240px minmax(0, 1fr); }
+      .grid-guide > :last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-admin, .grid-student, .grid-2-equal, .auth-stage { grid-template-columns: 1fr; }
+      .grid-guide { grid-template-columns: 1fr; }
+      .workspace-container { padding: 20px 18px 48px; }
+      .app-header { padding: 14px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       DESIGN STUDIO NAVIGATOR BAR (Switch across all 19 Screens + Foundations)
+       ========================================================================= -->
+  <div class="studio-bar" id="studioBar">
+    <div class="studio-left">
+      <div class="studio-brand">
+        <span class="rgb-trio" aria-hidden="true">
+          <span style="background:#EF4444"></span>
+          <span style="background:#22C55E"></span>
+          <span style="background:#3B82F6"></span>
+        </span>
+        Progresso UI Spec · 19 Screens
+      </div>
+      <div class="studio-divider"></div>
+      <div class="studio-pills" id="studioRolePills">
+        <button class="studio-pill" data-jump="foundations">00 · Spec &amp; Map</button>
+        <button class="studio-pill" data-jump="auth-signin">01 · Auth (4)</button>
+        <button class="studio-pill" data-jump="admin-overview"><span class="dot dot-red"></span>02 · Admin (5)</button>
+        <button class="studio-pill" data-jump="guide-workspace"><span class="dot dot-blue"></span>03 · Guide (5)</button>
+        <button class="studio-pill" data-jump="student-dashboard"><span class="dot dot-green"></span>04 · Student (5)</button>
+      </div>
+      <select class="studio-select" id="screenSelector" aria-label="Jump to any of the 19 screens"></select>
+    </div>
+    <div class="studio-right">
+      <button class="studio-btn" id="btnPrevScreen" title="Previous screen">← Prev</button>
+      <button class="studio-btn" id="btnNextScreen" title="Next screen">Next →</button>
+      <button class="studio-btn" id="btnHideStudio" title="Hide studio bar for pure presentation">Clean Preview</button>
+    </div>
+  </div>
+  <button class="studio-reopen" id="studioReopen">
+    <span class="rgb-trio"><span style="background:#EF4444"></span><span style="background:#22C55E"></span><span style="background:#3B82F6"></span></span>
+    Show 19-Screen Studio Bar
+  </button>
+
+  <!-- Main Mounted Screen -->
+  <div id="appRoot"></div>
+
+  <!-- Interactive Modal Host -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <!-- Live Toast Feedback -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       PROGRESSO — STRICT 3-ROLE STATEFUL PROTOTYPE & 19-SCREEN DESIGN ENGINE
+       ========================================================================= */
+
+    const SCREENS = [
+      // 00 · Design System & Screen Map
+      { id: 'foundations', code: '00.0', group: '00 · Design System & Screen Map', title: 'Foundations, Tokens & 19-Screen Architecture', desc: 'Monochrome neutral ramp, RGB progress/highlight rules, strict 3-role logic matrix, and clickable map of all 19 screens.' },
+
+      // 01 · Auth & Onboarding (4 Screens)
+      { id: 'auth-signin', code: '1.1', group: '01 · Auth & Onboarding', title: 'Sign In & New Student Join via Code', desc: 'Strict 3-role sign-in switcher (Student, Guide, Admin) alongside live Group Code registration for new students.' },
+      { id: 'auth-guide-first-login', code: '1.2', group: '01 · Auth & Onboarding', title: 'Guide First-Login & Credential Verification', desc: 'Admin-provisioned guide verifies temporary credentials and sets a permanent institutional password.' },
+      { id: 'auth-guide-onboarding', code: '1.3', group: '01 · Auth & Onboarding', title: 'Guide Profile Completion Wizard', desc: 'Guided 3-step onboarding to complete academic profile, research area, capacity, and initialize first group.' },
+      { id: 'auth-student-confirm', code: '1.4', group: '01 · Auth & Onboarding', title: 'Student Group Code Verification & Project Init', desc: 'Validates guide join code (e.g. PRG-7K2Q), previews matched group/guide/teammates, and links initial project.' },
+
+      // 02 · Admin Console (5 Screens)
+      { id: 'admin-overview', code: '2.1', group: '02 · Admin Console', title: 'Admin Overview Dashboard', desc: 'Platform KPIs (132 users, 97 active), Guides & Groups oversight table, inline Create Guide form, and RGB department progress.' },
+      { id: 'admin-guides', code: '2.2', group: '02 · Admin Console', title: 'Guides Directory & Credential Management', desc: 'Filterable faculty registry (Active/Invited/Suspended), credential resend/reset, and average group completion bars.' },
+      { id: 'admin-create-guide', code: '2.3', group: '02 · Admin Console', title: 'Create Guide & Credential Dispatch', desc: 'Dedicated guide provisioning flow generating employee credentials, temporary password, and email dispatch confirmation.' },
+      { id: 'admin-guide-detail', code: '2.4', group: '02 · Admin Console', title: 'Guide Detail & Group Allocation', desc: 'Deep oversight into a guide’s assigned groups, student rosters, project RGB progress, and group reassignment controls.' },
+      { id: 'admin-analytics', code: '2.5', group: '02 · Admin Console', title: 'Institution Analytics & System Audit Logs', desc: 'Active vs idle user metrics, department RGB comparison, groups without projects alert list, and chronological audit trail.' },
+
+      // 03 · Guide Workspace (5 Screens)
+      { id: 'guide-workspace', code: '3.1', group: '03 · Guide Workspace', title: 'Guide Dashboard & Active Group Overview', desc: 'Profile meter, My Groups switcher (G1/G2/G3), active project RGB phase bars, join code pill, latest update & feedback composer.' },
+      { id: 'guide-create-group', code: '3.2', group: '03 · Guide Workspace', title: 'Create Group & Generate Join Code', desc: 'Create a new student group, configure max size & track, auto-generate unique join code, and optionally pre-enroll students.' },
+      { id: 'guide-roster', code: '3.3', group: '03 · Guide Workspace', title: 'Group & Student Roster Management', desc: 'Supervise individual students in G1 (Anu, Bala, Charan, Divya, Esha), log counts, direct add/remove, and code rotation.' },
+      { id: 'guide-reviews', code: '3.4', group: '03 · Guide Workspace', title: 'Project Review & Submission Feed', desc: 'Chronological stream of student progress logs across phases with RGB progress deltas, blockers, and structured review verdicts.' },
+      { id: 'guide-profile', code: '3.5', group: '03 · Guide Workspace', title: 'Guide Profile & Supervision Preferences', desc: 'Complete guide profile (research area, office hours, max groups) to reach 100% completion and configure stalled-group alerts.' },
+
+      // 04 · Student Dashboard (5 Screens)
+      { id: 'student-dashboard', code: '4.1', group: '04 · Student Dashboard', title: 'Student Project Dashboard & Quick Status Log', desc: 'Live RGB phase progress bars, Log Today’s Status form with completion %, Guide Feedback highlight, History & Join Group.' },
+      { id: 'student-add-project', code: '4.2', group: '04 · Student Dashboard', title: 'Add / Configure Project & Phase Weights', desc: 'Register a group project with abstract, tech stack, deadline, and weighted milestones summing to 100%.' },
+      { id: 'student-history', code: '4.3', group: '04 · Student Dashboard', title: 'Detailed Progress Log & Milestone History', desc: 'Filterable log archive by phase/status with RGB delta chips, teammate attribution, repository links, and blocker tags.' },
+      { id: 'student-feedback', code: '4.4', group: '04 · Student Dashboard', title: 'Guide Feedback & Action Center', desc: 'All guide evaluations paired with reviewed progress snapshots, RGB review verdict tags, and interactive action checklist.' },
+      { id: 'student-groups', code: '4.5', group: '04 · Student Dashboard', title: 'My Groups, Teammates & Join via Code', desc: 'View enrolled group(s), teammates, guide details, switch active workspace, or join another group via unique Guide code.' },
+    ];
+
+    // Live Application State (Shared across strict Admin / Guide / Student modes)
+    const STATE = {
+      currentScreen: 'foundations',
+      authRole: 'Student',
+      selectedGuideId: 'guide-kumar', // for Admin drilldown
+      selectedGroupId: 'G1',          // for Guide workspace
+      studentActiveGroupId: 'G1',     // for Student workspace
+      adminGuideFilter: 'All',
+      adminSearch: '',
+      studentHistoryFilter: 'All',
+      guideReviewGroupFilter: 'G1',
+      lastProvisionedGuide: {
+        name: 'Prof. K. Nirmala',
+        email: 'k.nirmala@college.edu',
+        dept: 'AI & DS',
+        empId: 'FAC-2026-049',
+        tempPass: 'PRG-Tmp#8492',
+        sentAt: '22 Dec 2026 · 10:42 AM',
+      },
+      guideProfile: {
+        name: 'Dr. A. Kumar',
+        email: 'a.kumar@college.edu',
+        empId: 'FAC-2019-012',
+        dept: 'CSE',
+        designation: 'Associate Professor',
+        researchArea: '',
+        officeHours: 'Mon & Wed · 2:00 PM – 4:30 PM',
+        maxGroups: 5,
+        alertDays: 7,
+      },
+      guides: [
+        { id: 'guide-kumar', name: 'Dr. A. Kumar', email: 'a.kumar@college.edu', dept: 'CSE', groups: ['G1', 'G2', 'G3'], students: 14, status: 'Active', avgProgress: 58, profilePct: 80, lastLogin: 'Today, 09:40 AM' },
+        { id: 'guide-devi', name: 'Prof. S. Devi', email: 's.devi@college.edu', dept: 'ECE', groups: ['G4', 'G5'], students: 9, status: 'Active', avgProgress: 52, profilePct: 100, lastLogin: 'Yesterday, 04:15 PM' },
+        { id: 'guide-joseph', name: 'Dr. R. Joseph', email: 'r.joseph@college.edu', dept: 'IT', groups: ['G6', 'G7', 'G8'], students: 16, status: 'Active', avgProgress: 34, profilePct: 100, lastLogin: 'Today, 08:12 AM' },
+        { id: 'guide-irfan', name: 'Prof. M. Irfan', email: 'm.irfan@college.edu', dept: 'Mech', groups: [], students: 0, status: 'Invited', avgProgress: 0, profilePct: 20, lastLogin: 'Not signed in yet' },
+        { id: 'guide-meena', name: 'Dr. P. Meena', email: 'p.meena@college.edu', dept: 'CSE', groups: ['G9', 'G10'], students: 10, status: 'Active', avgProgress: 84, profilePct: 100, lastLogin: 'Today, 10:05 AM' },
+        { id: 'guide-rajesh', name: 'Prof. V. Rajesh', email: 'v.rajesh@college.edu', dept: 'ECE', groups: ['G11'], students: 5, status: 'Active', avgProgress: 71, profilePct: 100, lastLogin: '2 days ago' },
+      ],
+      groups: {
+        G1: {
+          id: 'G1',
+          code: 'PRG-7K2Q',
+          guideId: 'guide-kumar',
+          guideName: 'Dr. A. Kumar',
+          dept: 'CSE',
+          projectTitle: 'Smart Attendance System',
+          abstract: 'Real-time classroom attendance automation using edge face-recognition with low-light calibration and automated registrar sync.',
+          techStack: ['Python', 'FastAPI', 'OpenCV', 'React', 'PostgreSQL'],
+          dueDate: '30 Mar 2027',
+          reviewStatus: 'On track',
+          phases: [
+            { name: 'Design', pct: 90, weight: 40 },
+            { name: 'Development', pct: 55, weight: 40 },
+            { name: 'Testing', pct: 20, weight: 20 },
+          ],
+          students: [
+            { name: 'Anu', reg: '22CSE011', logs: 7, lastActive: '20 Dec', role: 'UI & Schema' },
+            { name: 'Bala', reg: '22CSE018', logs: 11, lastActive: 'Today', role: 'CV Pipeline Lead' },
+            { name: 'Charan', reg: '22CSE029', logs: 6, lastActive: '19 Dec', role: 'Backend API' },
+            { name: 'Divya', reg: '22CSE037', logs: 5, lastActive: '18 Dec', role: 'Testing & QA' },
+            { name: 'Esha', reg: '22CSE044', logs: 4, lastActive: '17 Dec', role: 'Documentation' },
+          ],
+          logs: [
+            { id: 'L1', date: '21 Dec', author: 'Bala', phase: 'Development', pct: 55, overall: 62, delta: '+14%', status: 'Blocked', note: 'Face capture works reliably in daylight. Blocked on low-light accuracy in classroom C-204.', link: 'commit/a84f2c' },
+            { id: 'L2', date: '14 Dec', author: 'Charan', phase: 'Development', pct: 40, overall: 48, delta: '+13%', status: 'In progress', note: 'PostgreSQL database connected, Alembic migrations verified, attendance POST endpoint passing tests.', link: 'commit/91c0e4' },
+            { id: 'L3', date: '07 Dec', author: 'Anu', phase: 'Design', pct: 90, overall: 35, delta: '+18%', status: 'On track', note: 'All dashboard and camera calibration screens designed and approved by team.', link: 'figma/g1-v2' },
+            { id: 'L4', date: '29 Nov', author: 'Divya', phase: 'Testing', pct: 20, overall: 17, delta: '+17%', status: 'In progress', note: 'Drafted 25 classroom lighting & occlusion test cases for evaluation sprint.', link: 'docs/qa-plan' },
+          ],
+          feedbacks: [
+            {
+              id: 'F1',
+              date: '22 Dec',
+              guide: 'Dr. A. Kumar',
+              verdict: 'On track',
+              snapshot: '21 Dec · 62% · Development',
+              message: 'Good progress. Test with 20 low-light samples before Friday and log accuracy variance.',
+              checklist: [
+                { text: 'Collect 20 low-light classroom samples', done: true },
+                { text: 'Apply CLAHE histogram equalization before inference', done: false },
+                { text: 'Report precision/recall table in Friday log', done: false },
+              ],
+              acknowledged: false,
+            },
+            {
+              id: 'F2',
+              date: '15 Dec',
+              guide: 'Dr. A. Kumar',
+              verdict: 'Approved',
+              snapshot: '14 Dec · 48% · Development',
+              message: 'Clean schema separation between sessions and attendance records. Ready to integrate CV service.',
+              checklist: [
+                { text: 'Add unique index on (student_id, session_id)', done: true },
+              ],
+              acknowledged: true,
+            },
+          ],
+        },
+        G2: {
+          id: 'G2',
+          code: 'PRG-4C9N',
+          guideId: 'guide-kumar',
+          guideName: 'Dr. A. Kumar',
+          dept: 'CSE',
+          projectTitle: 'Crop Disease AI',
+          abstract: 'Mobile leaf-lesion classifier detecting early blight and rust in paddy and tomato crops offline.',
+          techStack: ['PyTorch', 'FastAPI', 'React Native'],
+          dueDate: '25 Mar 2027',
+          reviewStatus: 'Blocked',
+          phases: [
+            { name: 'Design', pct: 65, weight: 30 },
+            { name: 'Development', pct: 24, weight: 40 },
+            { name: 'Testing', pct: 10, weight: 30 },
+          ],
+          students: [
+            { name: 'Farhan', reg: '22CSE051', logs: 4, lastActive: '16 Dec', role: 'Model Training' },
+            { name: 'Gita', reg: '22CSE058', logs: 3, lastActive: '15 Dec', role: 'Dataset Prep' },
+            { name: 'Hari', reg: '22CSE063', logs: 2, lastActive: '12 Dec', role: 'Mobile UI' },
+            { name: 'Isha', reg: '22CSE071', logs: 2, lastActive: '11 Dec', role: 'API Sync' },
+          ],
+          logs: [
+            { id: 'L21', date: '16 Dec', author: 'Farhan', phase: 'Development', pct: 24, overall: 32, delta: '+6%', status: 'Blocked', note: 'Dataset imbalance on leaf rust classes; training accuracy plateaus at 61%.', link: 'nb/train-v3' },
+            { id: 'L22', date: '08 Dec', author: 'Gita', phase: 'Design', pct: 68, overall: 26, delta: '+12%', status: 'In progress', note: 'Labeled 1,200 field images and built offline upload wireframe.', link: 'dataset/v1' },
+          ],
+          feedbacks: [
+            {
+              id: 'F21',
+              date: '17 Dec',
+              guide: 'Dr. A. Kumar',
+              verdict: 'Needs revision',
+              snapshot: '16 Dec · 32% · Development',
+              message: 'Use weighted cross-entropy and augmentation for minority rust classes. Schedule review on Thursday.',
+              checklist: [
+                { text: 'Apply class weights + random crop/flip augmentation', done: false },
+                { text: 'Upload confusion matrix by Thursday', done: false },
+              ],
+              acknowledged: false,
+            },
+          ],
+        },
+        G3: {
+          id: 'G3',
+          code: 'PRG-8L5T',
+          guideId: 'guide-kumar',
+          guideName: 'Dr. A. Kumar',
+          dept: 'CSE',
+          projectTitle: 'Library Bot',
+          abstract: 'Campus library semantic search & book-reservation assistant integrated with OPAC catalog.',
+          techStack: ['FastAPI', 'React', 'pgvector'],
+          dueDate: '20 Mar 2027',
+          reviewStatus: 'On track',
+          phases: [
+            { name: 'Design', pct: 95, weight: 30 },
+            { name: 'Development', pct: 84, weight: 45 },
+            { name: 'Testing', pct: 60, weight: 25 },
+          ],
+          students: [
+            { name: 'Jaya', reg: '22CSE077', logs: 9, lastActive: 'Today', role: 'RAG Engine' },
+            { name: 'Karthik', reg: '22CSE082', logs: 8, lastActive: 'Yesterday', role: 'Frontend' },
+            { name: 'Lakshmi', reg: '22CSE088', logs: 7, lastActive: '20 Dec', role: 'OPAC Connector' },
+            { name: 'Manoj', reg: '22CSE093', logs: 6, lastActive: '19 Dec', role: 'QA & Load Test' },
+            { name: 'Neha', reg: '22CSE099', logs: 6, lastActive: '19 Dec', role: 'Docs' },
+          ],
+          logs: [
+            { id: 'L31', date: '21 Dec', author: 'Jaya', phase: 'Testing', pct: 62, overall: 81, delta: '+9%', status: 'On track', note: 'Indexed 18,400 library titles; median query latency down to 140ms.', link: 'commit/f19a8d' },
+          ],
+          feedbacks: [
+            {
+              id: 'F31',
+              date: '21 Dec',
+              guide: 'Dr. A. Kumar',
+              verdict: 'Approved',
+              snapshot: '21 Dec · 81% · Testing',
+              message: 'Excellent throughput. Begin user acceptance testing with 15 final-year students.',
+              checklist: [{ text: 'Run UAT feedback survey', done: false }],
+              acknowledged: true,
+            },
+          ],
+        },
+      },
+      studentJoinedGroups: ['G1'],
+      auditLogs: [
+        { time: '22 Dec · 10:42', actor: 'Admin', role: 'Admin', action: 'Provisioned guide account', target: 'Prof. M. Irfan (Mech)', tone: 'violet' },
+        { time: '22 Dec · 09:50', actor: 'Dr. A. Kumar', role: 'Guide', action: 'Posted milestone feedback (On track)', target: 'G1 · Smart Attendance System', tone: 'green' },
+        { time: '21 Dec · 18:14', actor: 'Bala (22CSE018)', role: 'Student', action: 'Logged progress update (48% → 62%)', target: 'G1 · Development phase', tone: 'blue' },
+        { time: '21 Dec · 14:05', actor: 'Farhan (22CSE051)', role: 'Student', action: 'Flagged blocker on model accuracy', target: 'G2 · Crop Disease AI', tone: 'red' },
+        { time: '20 Dec · 11:20', actor: 'Dr. R. Joseph', role: 'Guide', action: 'Created group & generated join code', target: 'G8 · PRG-2W6M (IT)', tone: 'cyan' },
+        { time: '19 Dec · 16:40', actor: 'Admin', role: 'Admin', action: 'Audited departments missing projects', target: '2 groups flagged (G5, G8)', tone: 'amber' },
+      ],
+    };
+
+    /* =========================================================================
+       HELPER UTILITIES (RGB Color Logic, Overall Calc, Toasts, Modals)
+       ========================================================================= */
+    function getOverallPct(group) {
+      if (!group || !group.phases.length) return 0;
+      const totalW = group.phases.reduce((s, p) => s + p.weight, 0) || 100;
+      const weighted = group.phases.reduce((s, p) => s + (p.pct * p.weight), 0);
+      return Math.round(weighted / totalW);
+    }
+
+    function pctTone(pct) {
+      if (pct >= 75) return 'green';
+      if (pct >= 40) return 'blue';
+      return 'red';
+    }
+
+    function statusBadgeHTML(status) {
+      const map = {
+        'Active': ['green', 'Active'],
+        'On track': ['green', 'On track'],
+        'Approved': ['cyan', 'Approved'],
+        'Completed': ['green', 'Completed'],
+        'In progress': ['blue', 'In progress'],
+        'Invited': ['violet', 'Invited'],
+        'Needs revision': ['amber', 'Needs revision'],
+        'Needs review': ['amber', 'Needs review'],
+        'Blocked': ['red', 'Blocked'],
+        'Suspended': ['red', 'Suspended'],
+        'Pending': ['neutral', 'Pending'],
+      };
+      const [tone, label] = map[status] || ['neutral', status];
+      return `<span class="badge badge-${tone}"><span class="dot dot-${tone}"></span>${label}</span>`;
+    }
+
+    function progressBarHTML(label, pct, customTone = null, large = false) {
+      const tone = customTone || pctTone(pct);
+      return `
+        <div class="progress-item">
+          <div class="progress-head">
+            <span class="progress-label">${label}</span>
+            <span class="progress-pct">${pct}%</span>
+          </div>
+          <div class="progress-track ${large ? 'progress-track-lg' : ''}">
+            <div class="progress-fill rgb-${tone}" style="width:${Math.max(0, Math.min(100, pct))}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function showToast(msg, tone = 'green') {
+      const el = document.getElementById('toast');
+      el.innerHTML = `<span class="dot dot-${tone}"></span><span>${msg}</span>`;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function openModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function copyText(text, label = 'Copied') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast(`${label}: ${text}`, 'cyan');
+    }
+
+    function generateJoinCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = 'PRG-';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function getGuideProfilePct() {
+      const p = STATE.guideProfile;
+      let score = 20;
+      if (p.name.trim()) score += 20;
+      if (p.dept.trim()) score += 20;
+      if (p.officeHours.trim()) score += 20;
+      if (p.researchArea.trim()) score += 20;
+      return score;
+    }
+
+    /* =========================================================================
+       SHARED HEADER BUILDER (Strict 3-Mode Separation)
+       ========================================================================= */
+    function renderHeader(mode, activeId) {
+      if (mode === 'auth') {
+        return `
+          <header class="app-header">
+            <div class="header-left">
+              <div class="brand-block">
+                <span class="brand-title">Progresso</span>
+                <span class="brand-sub">College project tracker</span>
+              </div>
+            </div>
+            <div class="header-nav">
+              <button class="nav-tab ${activeId === 'auth-signin' ? 'active' : ''}" onclick="go('auth-signin')">1.1 Sign In / Join</button>
+              <button class="nav-tab ${activeId === 'auth-guide-first-login' ? 'active' : ''}" onclick="go('auth-guide-first-login')">1.2 Guide First Login</button>
+              <button class="nav-tab ${activeId === 'auth-guide-onboarding' ? 'active' : ''}" onclick="go('auth-guide-onboarding')">1.3 Guide Onboarding</button>
+              <button class="nav-tab ${activeId === 'auth-student-confirm' ? 'active' : ''}" onclick="go('auth-student-confirm')">1.4 Student Code Confirm</button>
+            </div>
+          </header>
+        `;
+      }
+
+      if (mode === 'admin') {
+        return `
+          <header class="app-header">
+            <div class="header-left">
+              <div class="brand-block">
+                <span class="brand-title">Progresso</span>
+                <span class="brand-sub">Admin console</span>
+              </div>
+              <span class="role-mode-chip"><span class="dot dot-red"></span>ADMIN MODE</span>
+            </div>
+            <nav class="header-nav" aria-label="Admin navigation">
+              <button class="nav-tab ${activeId === 'admin-overview' ? 'active' : ''}" onclick="go('admin-overview')">Overview</button>
+              <button class="nav-tab ${activeId === 'admin-guides' ? 'active' : ''}" onclick="go('admin-guides')">Guides <span class="nav-count">${STATE.guides.length}</span></button>
+              <button class="nav-tab ${activeId === 'admin-create-guide' ? 'active' : ''}" onclick="go('admin-create-guide')">+ Provision Guide</button>
+              <button class="nav-tab ${activeId === 'admin-guide-detail' ? 'active' : ''}" onclick="go('admin-guide-detail')">Group Allocation</button>
+              <button class="nav-tab ${activeId === 'admin-analytics' ? 'active' : ''}" onclick="go('admin-analytics')">Analytics &amp; Audit</button>
+            </nav>
+            <button class="btn-signout" onclick="go('auth-signin'); showToast('Signed out of Admin console', 'neutral')">Sign out</button>
+          </header>
+        `;
+      }
+
+      if (mode === 'guide') {
+        const myGroupsCount = Object.values(STATE.groups).filter(g => g.guideId === 'guide-kumar').length;
+        return `
+          <header class="app-header">
+            <div class="header-left">
+              <div class="brand-block">
+                <span class="brand-title">Progresso</span>
+                <span class="brand-sub">Guide workspace · ${STATE.guideProfile.name}</span>
+              </div>
+              <span class="role-mode-chip"><span class="dot dot-blue"></span>GUIDE MODE</span>
+            </div>
+            <nav class="header-nav" aria-label="Guide navigation">
+              <button class="nav-tab ${activeId === 'guide-workspace' ? 'active' : ''}" onclick="go('guide-workspace')">Workspace <span class="nav-count">${myGroupsCount}</span></button>
+              <button class="nav-tab ${activeId === 'guide-create-group' ? 'active' : ''}" onclick="go('guide-create-group')">+ New Group</button>
+              <button class="nav-tab ${activeId === 'guide-roster' ? 'active' : ''}" onclick="go('guide-roster')">Roster &amp; Codes</button>
+              <button class="nav-tab ${activeId === 'guide-reviews' ? 'active' : ''}" onclick="go('guide-reviews')">Review Feed</button>
+              <button class="nav-tab ${activeId === 'guide-profile' ? 'active' : ''}" onclick="go('guide-profile')">My Profile <span class="nav-count">${getGuideProfilePct()}%</span></button>
+            </nav>
+            <button class="btn-signout" onclick="go('auth-signin'); showToast('Signed out of Guide workspace', 'neutral')">Sign out</button>
+          </header>
+        `;
+      }
+
+      // student
+      const activeG = STATE.groups[STATE.studentActiveGroupId] || STATE.groups.G1;
+      return `
+        <header class="app-header">
+          <div class="header-left">
+            <div class="brand-block">
+              <span class="brand-title">Progresso</span>
+              <span class="brand-sub">Student dashboard · Bala · ${activeG.id}</span>
+            </div>
+            <span class="role-mode-chip"><span class="dot dot-green"></span>STUDENT MODE</span>
+          </div>
+          <nav class="header-nav" aria-label="Student navigation">
+            <button class="nav-tab ${activeId === 'student-dashboard' ? 'active' : ''}" onclick="go('student-dashboard')">Dashboard</button>
+            <button class="nav-tab ${activeId === 'student-add-project' ? 'active' : ''}" onclick="go('student-add-project')">Project Setup</button>
+            <button class="nav-tab ${activeId === 'student-history' ? 'active' : ''}" onclick="go('student-history')">Progress Log <span class="nav-count">${activeG.logs.length}</span></button>
+            <button class="nav-tab ${activeId === 'student-feedback' ? 'active' : ''}" onclick="go('student-feedback')">Guide Feedback <span class="nav-count">${activeG.feedbacks.length}</span></button>
+            <button class="nav-tab ${activeId === 'student-groups' ? 'active' : ''}" onclick="go('student-groups')">My Groups</button>
+          </nav>
+          <button class="btn-signout" onclick="go('auth-signin'); showToast('Signed out of Student dashboard', 'neutral')">Sign out</button>
+        </header>
+      `;
+    }
+
+    /* =========================================================================
+       00 · FOUNDATIONS, DESIGN TOKENS & 19-SCREEN ARCHITECTURE MAP
+       ========================================================================= */
+    function renderFoundations() {
+      const monoRamp = [
+        ['neutral-0', '#FFFFFF', 'Card Surface'],
+        ['neutral-100', '#F4F4F5', 'App Canvas'],
+        ['neutral-150', '#ECECEE', 'Subtle Block'],
+        ['neutral-200', '#E4E4E7', 'Card Border'],
+        ['neutral-300', '#D4D4D8', 'Input Stroke'],
+        ['neutral-400', '#A1A1AA', 'Placeholder'],
+        ['neutral-500', '#71717A', 'Muted Copy'],
+        ['neutral-600', '#52525B', 'Secondary'],
+        ['neutral-800', '#27272A', 'Action Hover'],
+        ['neutral-950', '#0D0D0F', 'Header / CTA'],
+      ];
+      const rgbRamp = [
+        ['Green', '#16A34A', '#DCFCE7', 'On track / ≥75% completion / Live active'],
+        ['Blue', '#2563EB', '#DBEAFE', 'In progress / 40–74% / Guide mode accent'],
+        ['Red', '#DC2626', '#FEE2E2', 'Blocked / <40% behind / Admin mode accent'],
+        ['Amber', '#D97706', '#FEF3C7', 'Needs revision / Pending project alert'],
+        ['Cyan', '#0891B2', '#CFFAFE', 'Milestone approved / Verified code'],
+        ['Violet', '#7C3AED', '#EDE9FE', 'Invited guide / Provisioned credentials'],
+      ];
+
+      const groups = [
+        { name: '01 · Auth & Onboarding', tone: 'neutral', items: SCREENS.filter(s => s.code.startsWith('1.')) },
+        { name: '02 · Admin Console (Strict Governance)', tone: 'red', items: SCREENS.filter(s => s.code.startsWith('2.')) },
+        { name: '03 · Guide Workspace (Supervision & Groups)', tone: 'blue', items: SCREENS.filter(s => s.code.startsWith('3.')) },
+        { name: '04 · Student Dashboard (Execution & Logging)', tone: 'green', items: SCREENS.filter(s => s.code.startsWith('4.')) },
+      ];
+
+      return `
+        <header class="app-header">
+          <div class="header-left">
+            <div class="brand-block">
+              <span class="brand-title">Progresso</span>
+              <span class="brand-sub">Complete Product UI Design System · 19 Interactive Screens</span>
+            </div>
+            <span class="role-mode-chip">
+              <span class="rgb-trio"><span style="background:#EF4444"></span><span style="background:#22C55E"></span><span style="background:#3B82F6"></span></span>
+              MONOCHROME + RGB SPEC
+            </span>
+          </div>
+          <div class="row">
+            <button class="btn-signout" onclick="go('auth-signin')">Launch Interactive Prototype →</button>
+          </div>
+        </header>
+
+        <main class="workspace-container stack-20">
+          <!-- Strict 3-Role Logic Matrix -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Strict 3-Mode Access &amp; Domain Architecture</h2>
+                <p class="card-subtitle">Each mode is strictly isolated with dedicated authentication rules, capabilities, and color-coded mode badges.</p>
+              </div>
+              <div class="row-wrap">
+                <button class="btn btn-secondary btn-sm" onclick="go('admin-overview')"><span class="dot dot-red"></span>Open Admin</button>
+                <button class="btn btn-secondary btn-sm" onclick="go('guide-workspace')"><span class="dot dot-blue"></span>Open Guide</button>
+                <button class="btn btn-primary btn-sm" onclick="go('student-dashboard')"><span class="dot dot-green"></span>Open Student</button>
+              </div>
+            </div>
+            <div class="grid-guide" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+              <div class="card-subtle stack-8">
+                <div class="row-between">
+                  <span style="font-weight:700;font-size:14px;">1 · Admin Mode</span>
+                  <span class="badge badge-red"><span class="dot dot-red"></span>Governance</span>
+                </div>
+                <p style="margin:0;font-size:12.5px;color:var(--ink-secondary);">Creates Guide entities &amp; issues credentials, monitors total/active users, audits Guide ↔ Group ↔ Student allocations, tracks department RGB completion, and inspects audit logs.</p>
+                <div class="field-hint">Strict boundary: Cannot join student groups or submit student project logs.</div>
+              </div>
+              <div class="card-subtle stack-8">
+                <div class="row-between">
+                  <span style="font-weight:700;font-size:14px;">2 · Guide Mode</span>
+                  <span class="badge badge-blue"><span class="dot dot-blue"></span>Supervision</span>
+                </div>
+                <p style="margin:0;font-size:12.5px;color:var(--ink-secondary);">Logs in via Admin credentials, completes mandatory profile, creates multiple student groups, generates unique Join Codes (e.g. <span class="mono">PRG-7K2Q</span>), adds/manages students, reviews progress &amp; sends feedback.</p>
+                <div class="field-hint">Strict boundary: Can only supervise own groups; cannot create other guides.</div>
+              </div>
+              <div class="card-subtle stack-8">
+                <div class="row-between">
+                  <span style="font-weight:700;font-size:14px;">3 · Student Mode</span>
+                  <span class="badge badge-green"><span class="dot dot-green"></span>Execution</span>
+                </div>
+                <p style="margin:0;font-size:12.5px;color:var(--ink-secondary);">Joins a guide’s group via unique Group Code, registers group project &amp; phase weights, logs daily status updates with % completion &amp; blockers, and acts on Guide feedback.</p>
+                <div class="field-hint">Strict boundary: Can only log updates for enrolled groups; cannot approve own reviews.</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Color System -->
+          <div class="grid-2-equal">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Monochrome Chrome Scale</h2>
+                  <p class="card-subtitle">All surfaces, borders, typography, navigation, tables, and primary CTAs.</p>
+                </div>
+              </div>
+              <div class="swatch-grid">
+                ${monoRamp.map(([name, hex, role]) => `
+                  <div>
+                    <div class="swatch-box" style="background:${hex}"></div>
+                    <div style="font-size:12px;font-weight:600;">${name}</div>
+                    <div class="mono" style="font-size:11px;color:var(--ink-muted);">${hex} · ${role}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">RGB Progress &amp; Highlight Palette</h2>
+                  <p class="card-subtitle">High-saturation color reserved strictly for progress bars, live indicators &amp; status pills.</p>
+                </div>
+              </div>
+              <div class="stack-12">
+                ${rgbRamp.map(([name, hex, tint, usage]) => `
+                  <div class="row-between" style="background:${tint};padding:10px 14px;border-radius:10px;">
+                    <div class="row" style="gap:12px;">
+                      <span style="width:32px;height:10px;border-radius:999px;background:${hex};display:inline-block;"></span>
+                      <div>
+                        <div style="font-size:13px;font-weight:600;color:${hex};">${name} <span class="mono" style="font-size:11px;opacity:0.85;">${hex}</span></div>
+                        <div style="font-size:12px;color:var(--ink-secondary);">${usage}</div>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+
+          <!-- Clickable 19-Screen Map -->
+          ${groups.map(grp => `
+            <section class="stack-12">
+              <div class="row">
+                <span class="dot dot-${grp.tone}"></span>
+                <h2 class="card-title">${grp.name}</h2>
+                <span class="badge badge-neutral">${grp.items.length} screens</span>
+              </div>
+              <div class="screen-map-grid">
+                ${grp.items.map(s => `
+                  <button class="screen-card" onclick="go('${s.id}')">
+                    <div class="screen-card-id">
+                      <span>SCREEN ${s.code}</span>
+                      <span>Inspect →</span>
+                    </div>
+                    <div class="screen-card-title">${s.title}</div>
+                    <div class="screen-card-desc">${s.desc}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+          `).join('')}
+        </main>
+      `;
+    }
+
+    /* =========================================================================
+       01 · AUTH & ONBOARDING (4 SCREENS)
+       ========================================================================= */
+    function renderAuthSignIn() {
+      const roleFootnotes = {
+        Student: 'Returning students: sign in with your college email or register number.',
+        Guide: 'Guides: use the credentials sent by your Admin. First-time guides must update their password.',
+        Admin: 'Restricted to college project coordinators & department administrators.',
+      };
+      const placeholderId = {
+        Student: 'e.g. 22CSE018 or bala@college.edu',
+        Guide: 'e.g. a.kumar@college.edu',
+        Admin: 'e.g. admin@college.edu',
+      }[STATE.authRole];
+
+      return `
+        ${renderHeader('auth', 'auth-signin')}
+        <main class="auth-stage">
+          <!-- Left Card: Strict 3-Role Sign In (Reference #1) -->
+          <section class="card stack-16">
+            <div>
+              <h1 class="card-title" style="font-size:18px;">Sign in</h1>
+              <p class="card-subtitle">Select your strict access mode to continue.</p>
+            </div>
+
+            <div class="seg-group" role="tablist" aria-label="Sign in role">
+              ${['Student', 'Guide', 'Admin'].map(r => `
+                <button class="seg-btn ${STATE.authRole === r ? 'active' : ''}" onclick="setAuthRole('${r}')">${r}</button>
+              `).join('')}
+            </div>
+
+            <form class="stack-16" onsubmit="handleSignIn(event)">
+              <div class="field">
+                <label class="field-label" for="loginId">College email or ID</label>
+                <input class="input" id="loginId" type="text" placeholder="${placeholderId}" value="${STATE.authRole === 'Admin' ? 'admin@college.edu' : STATE.authRole === 'Guide' ? 'a.kumar@college.edu' : '22CSE018'}" required />
+              </div>
+              <div class="field">
+                <label class="field-label" for="loginPass">Password</label>
+                <input class="input" id="loginPass" type="password" value="••••••••••••" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-full" style="padding:11px 16px;">Sign in as ${STATE.authRole}</button>
+            </form>
+
+            <div class="card-subtle" style="font-size:12.5px;color:var(--ink-secondary);display:flex;align-items:center;gap:8px;">
+              <span class="dot dot-${STATE.authRole === 'Admin' ? 'red' : STATE.authRole === 'Guide' ? 'blue' : 'green'}"></span>
+              <span>${roleFootnotes[STATE.authRole]}</span>
+            </div>
+            ${STATE.authRole === 'Guide' ? `
+              <div class="row-between" style="font-size:12px;">
+                <span style="color:var(--ink-muted);">First time logging in with Admin credentials?</span>
+                <button class="btn btn-secondary btn-xs" onclick="go('auth-guide-first-login')">Verify temp credentials →</button>
+              </div>
+            ` : ''}
+          </section>
+
+          <!-- Right Card: New Student Join via Group Code (Reference #1) -->
+          <section class="card stack-16">
+            <div>
+              <h2 class="card-title" style="font-size:18px;">New student?</h2>
+              <p class="card-subtitle">Enter the code your guide shared to join a group.</p>
+            </div>
+
+            <form class="stack-12" onsubmit="handleStudentJoinSignup(event)">
+              <div class="field">
+                <label class="field-label" for="joinCodeInput">Group code</label>
+                <input class="input mono" id="joinCodeInput" type="text" placeholder="e.g. PRG-7K2Q" oninput="previewJoinCode(this.value)" />
+                <div id="joinCodePreview" class="field-hint">Try live codes: <span class="mono" style="color:var(--ink-primary);font-weight:600;">PRG-7K2Q</span> (G1), <span class="mono" style="color:var(--ink-primary);font-weight:600;">PRG-4C9N</span> (G2), <span class="mono" style="color:var(--ink-primary);font-weight:600;">PRG-8L5T</span> (G3)</div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="joinName">Full name</label>
+                <input class="input" id="joinName" type="text" placeholder="e.g. Karthik Subramanian" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="joinReg">Register number</label>
+                <input class="input mono" id="joinReg" type="text" placeholder="e.g. 22CSE104" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="joinPass">Create password</label>
+                <input class="input" id="joinPass" type="password" placeholder="Minimum 8 characters" />
+              </div>
+              <button type="submit" class="btn btn-secondary btn-full" style="padding:11px 16px;">Join group</button>
+            </form>
+          </section>
+        </main>
+      `;
+    }
+
+    function renderAuthGuideFirstLogin() {
+      return `
+        ${renderHeader('auth', 'auth-guide-first-login')}
+        <main class="auth-single">
+          <section class="card stack-20">
+            <div class="row-between">
+              <div>
+                <h1 class="card-title" style="font-size:19px;">Guide credential activation</h1>
+                <p class="card-subtitle">Complete one-time security verification for Admin-issued accounts.</p>
+              </div>
+              <span class="badge badge-violet"><span class="dot dot-violet"></span>Invited Guide</span>
+            </div>
+
+            <div class="card-subtle stack-8">
+              <div class="row-between" style="font-size:12.5px;">
+                <span style="color:var(--ink-muted);">Provisioned account</span>
+                <span class="mono" style="font-weight:600;">m.irfan@college.edu · Mech</span>
+              </div>
+              <div class="row-between" style="font-size:12.5px;">
+                <span style="color:var(--ink-muted);">Issued by</span>
+                <span>Admin Console · 22 Dec 2026</span>
+              </div>
+            </div>
+
+            <form class="stack-16" onsubmit="event.preventDefault(); showToast('Password activated! Proceeding to Guide Profile Onboarding.', 'green'); go('auth-guide-onboarding');">
+              <div class="field">
+                <label class="field-label">Temporary password from Admin email</label>
+                <input class="input mono" type="text" value="PRG-Tmp#8492" required />
+              </div>
+              <div class="field">
+                <label class="field-label">New permanent password</label>
+                <input class="input" type="password" value="SecureGuide@2027" required />
+              </div>
+              <div class="field">
+                <label class="field-label">Confirm permanent password</label>
+                <input class="input" type="password" value="SecureGuide@2027" required />
+              </div>
+              ${progressBarHTML('Password strength', 92, 'green')}
+              <div class="row-between">
+                <button type="button" class="btn btn-secondary" onclick="go('auth-signin')">← Back to sign in</button>
+                <button type="submit" class="btn btn-primary">Activate &amp; complete profile →</button>
+              </div>
+            </form>
+          </section>
+        </main>
+      `;
+    }
+
+    function renderAuthGuideOnboarding() {
+      return `
+        ${renderHeader('auth', 'auth-guide-onboarding')}
+        <main class="auth-single" style="max-width:740px;">
+          <section class="card stack-20">
+            <div class="row-between">
+              <div>
+                <h1 class="card-title" style="font-size:19px;">Complete your Guide profile</h1>
+                <p class="card-subtitle">Finish your faculty profile before creating student groups and issuing join codes.</p>
+              </div>
+              <span class="badge badge-blue"><span class="dot dot-blue"></span>Step 2 of 3</span>
+            </div>
+
+            ${progressBarHTML('Onboarding completion', 68, 'blue', true)}
+
+            <div class="stepper">
+              <div class="step-item done">
+                <div class="mono" style="font-size:11px;color:var(--rgb-green);font-weight:700;">STEP 01 · DONE</div>
+                <div style="font-weight:600;margin-top:2px;">Credentials verified</div>
+              </div>
+              <div class="step-item active">
+                <div class="mono" style="font-size:11px;color:var(--ink-primary);font-weight:700;">STEP 02 · CURRENT</div>
+                <div style="font-weight:600;margin-top:2px;">Faculty &amp; research info</div>
+              </div>
+              <div class="step-item">
+                <div class="mono" style="font-size:11px;color:var(--ink-muted);font-weight:600;">STEP 03 · NEXT</div>
+                <div style="font-weight:600;margin-top:2px;color:var(--ink-muted);">Create first group</div>
+              </div>
+            </div>
+
+            <form class="stack-16" onsubmit="event.preventDefault(); showToast('Guide profile saved! Opening Guide Workspace.', 'green'); go('guide-workspace');">
+              <div class="grid-2-equal">
+                <div class="field">
+                  <label class="field-label">Full name &amp; title</label>
+                  <input class="input" value="Dr. A. Kumar" />
+                </div>
+                <div class="field">
+                  <label class="field-label">Department</label>
+                  <select class="select">
+                    <option selected>CSE · Computer Science</option>
+                    <option>ECE · Electronics &amp; Comm.</option>
+                    <option>IT · Information Technology</option>
+                    <option>Mech · Mechanical Engg.</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-2-equal">
+                <div class="field">
+                  <label class="field-label">Research / Project Domain</label>
+                  <input class="input" placeholder="e.g. Computer Vision, Applied ML, Distributed Systems" value="Computer Vision & Applied AI" />
+                </div>
+                <div class="field">
+                  <label class="field-label">Max groups capacity</label>
+                  <input class="input mono" type="number" min="1" max="12" value="5" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label">Weekly review office hours</label>
+                <input class="input" value="Mon & Wed · 2:00 PM – 4:30 PM · Block B, Room 304" />
+              </div>
+              <div class="row-between">
+                <button type="button" class="btn btn-secondary" onclick="go('auth-guide-first-login')">← Previous step</button>
+                <button type="submit" class="btn btn-primary">Save &amp; enter Guide workspace →</button>
+              </div>
+            </form>
+          </section>
+        </main>
+      `;
+    }
+
+    function renderAuthStudentConfirm() {
+      const g = STATE.groups.G1;
+      return `
+        ${renderHeader('auth', 'auth-student-confirm')}
+        <main class="auth-single" style="max-width:680px;">
+          <section class="card stack-20">
+            <div class="row-between">
+              <div>
+                <h1 class="card-title" style="font-size:19px;">Group code verified</h1>
+                <p class="card-subtitle">Confirm your group assignment before entering the Student dashboard.</p>
+              </div>
+              <span class="badge badge-cyan"><span class="dot dot-cyan"></span>Code Validated</span>
+            </div>
+
+            <div class="card-subtle stack-12">
+              <div class="row-between">
+                <div>
+                  <div class="mono" style="font-size:11.5px;color:var(--ink-muted);">MATCHED GROUP · ${g.code}</div>
+                  <div style="font-size:16px;font-weight:700;margin-top:2px;">${g.id} · ${g.projectTitle}</div>
+                </div>
+                <span class="badge badge-blue"><span class="dot dot-blue"></span>${g.dept}</span>
+              </div>
+              <div class="row-between" style="font-size:13px;border-top:1px solid var(--border-subtle);padding-top:10px;">
+                <span style="color:var(--ink-secondary);">Supervising Guide</span>
+                <span style="font-weight:600;">${g.guideName} (CSE)</span>
+              </div>
+              <div class="stack-8">
+                <div style="font-size:12px;color:var(--ink-muted);">Current teammates (${g.students.length} enrolled)</div>
+                <div class="row-wrap">
+                  ${g.students.map(s => `<span class="chip">${s.name} <span class="mono" style="color:var(--ink-muted);font-size:11px;">${s.reg}</span></span>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Your role in this project group</label>
+              <input class="input" value="CV Pipeline & Model Optimization" />
+            </div>
+
+            <div class="row-between">
+              <button class="btn btn-secondary" onclick="go('auth-signin')">Use different code</button>
+              <button class="btn btn-primary" onclick="showToast('Joined G1 · Smart Attendance System!', 'green'); go('student-dashboard');">Confirm &amp; open Student dashboard →</button>
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    /* =========================================================================
+       02 · ADMIN CONSOLE (5 SCREENS)
+       ========================================================================= */
+    function renderAdminOverview() {
+      const totalGuides = STATE.guides.length;
+      const totalStudents = 124 + Math.max(0, STATE.guides.reduce((s, g) => s + g.students, 0) - 54);
+      const totalUsers = totalGuides + totalStudents;
+      const activeUsers = Math.round(totalUsers * 0.73);
+      const filteredGuides = STATE.guides.filter(g => {
+        const q = STATE.adminSearch.trim().toLowerCase();
+        if (!q) return true;
+        return g.name.toLowerCase().includes(q) || g.dept.toLowerCase().includes(q) || g.groups.join(' ').toLowerCase().includes(q);
+      });
+
+      return `
+        ${renderHeader('admin', 'admin-overview')}
+        <main class="workspace-container">
+          <!-- 4 Monochrome KPI Cards (Reference #2) -->
+          <section class="kpi-grid">
+            <div class="stat-card">
+              <div class="stat-label"><span>Total users</span><span class="dot dot-neutral"></span></div>
+              <div class="stat-value">${totalUsers}</div>
+              <div class="stat-sub">${totalGuides} guides · ${totalStudents} students</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label"><span>Active this week</span><span class="dot dot-green" title="Live active signal"></span></div>
+              <div class="stat-value">${activeUsers}</div>
+              <div class="stat-sub">73% of users logged activity</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label"><span>Groups</span><span class="dot dot-blue"></span></div>
+              <div class="stat-value">26</div>
+              <div class="stat-sub">across ${totalGuides} guides</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label"><span>Projects</span><span class="dot dot-amber"></span></div>
+              <div class="stat-value">24</div>
+              <div class="stat-sub">2 groups yet to add one</div>
+            </div>
+          </section>
+
+          <div class="grid-admin">
+            <!-- Left: Guides and their groups table (Reference #2) -->
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h1 class="card-title">Guides and their groups</h1>
+                  <p class="card-subtitle">Oversee active faculty guides, group allocations, and student counts.</p>
+                </div>
+                <div class="row">
+                  <input class="input" style="width:240px;" placeholder="Search guide or group" value="${STATE.adminSearch}" oninput="STATE.adminSearch=this.value; render();" />
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Guide</th>
+                      <th>Dept</th>
+                      <th>Groups</th>
+                      <th>Students</th>
+                      <th>Status</th>
+                      <th style="text-align:right;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${filteredGuides.map(g => `
+                      <tr>
+                        <td>
+                          <div style="font-weight:600;">${g.name}</div>
+                          <div style="font-size:12px;color:var(--ink-muted);">${g.email}</div>
+                        </td>
+                        <td><span class="mono" style="font-size:12.5px;">${g.dept}</span></td>
+                        <td>${g.groups.length ? g.groups.join(', ') : '<span style="color:var(--ink-muted);">—</span>'}</td>
+                        <td class="mono">${g.students}</td>
+                        <td>${statusBadgeHTML(g.status)}</td>
+                        <td style="text-align:right;">
+                          <button class="btn btn-secondary btn-sm" onclick="STATE.selectedGuideId='${g.id}'; go('admin-guide-detail');">Manage</button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Right Column: Create Guide + Progress by Department (Reference #2) -->
+            <aside class="stack-20">
+              <section class="card">
+                <div class="card-header" style="margin-bottom:12px;">
+                  <h2 class="card-title">Create guide</h2>
+                </div>
+                <form class="stack-12" onsubmit="handleAdminCreateGuide(event)">
+                  <div class="field">
+                    <label class="field-label" for="cgName">Name</label>
+                    <input class="input" id="cgName" placeholder="e.g. Dr. N. Kavitha" required />
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="cgEmail">Email</label>
+                    <input class="input" id="cgEmail" type="email" placeholder="n.kavitha@college.edu" required />
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="cgDept">Department</label>
+                    <input class="input" id="cgDept" placeholder="CSE, ECE, IT, Mech..." required />
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-full" style="margin-top:4px;">Create and send credentials</button>
+                </form>
+              </section>
+
+              <section class="card stack-16">
+                <div class="row-between">
+                  <h2 class="card-title">Progress by department</h2>
+                  <button class="btn btn-subtle btn-xs" onclick="go('admin-analytics')">Full report →</button>
+                </div>
+                ${progressBarHTML('CSE', 78, 'green')}
+                ${progressBarHTML('ECE', 52, 'blue')}
+                ${progressBarHTML('IT', 34, 'red')}
+                ${progressBarHTML('Mech', 64, 'blue')}
+              </section>
+            </aside>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderAdminGuides() {
+      const list = STATE.guides.filter(g => STATE.adminGuideFilter === 'All' || g.status === STATE.adminGuideFilter);
+      return `
+        ${renderHeader('admin', 'admin-guides')}
+        <main class="workspace-container stack-20">
+          <div class="screen-header-row">
+            <div>
+              <h1 class="screen-h1">Guides Directory &amp; Credentials</h1>
+              <p class="screen-desc">Create, verify, resend credentials, or suspend faculty guide accounts across departments.</p>
+            </div>
+            <button class="btn btn-primary" onclick="go('admin-create-guide')">+ Provision new guide</button>
+          </div>
+
+          <section class="card stack-16">
+            <div class="row-between" style="flex-wrap:wrap;">
+              <div class="seg-group">
+                ${['All', 'Active', 'Invited'].map(f => `
+                  <button class="seg-btn ${STATE.adminGuideFilter === f ? 'active' : ''}" onclick="STATE.adminGuideFilter='${f}'; render();">${f}</button>
+                `).join('')}
+              </div>
+              <span style="font-size:12.5px;color:var(--ink-muted);">Showing <strong class="mono">${list.length}</strong> guides</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Guide</th>
+                    <th>Department</th>
+                    <th>Groups / Students</th>
+                    <th>Avg Group Progress</th>
+                    <th>Last Active</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Controls</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(g => `
+                    <tr>
+                      <td>
+                        <div style="font-weight:600;">${g.name}</div>
+                        <div style="font-size:12px;color:var(--ink-muted);">${g.email}</div>
+                      </td>
+                      <td class="mono">${g.dept}</td>
+                      <td>
+                        <span style="font-weight:600;">${g.groups.length} groups</span>
+                        <span style="color:var(--ink-muted);"> · ${g.students} students</span>
+                      </td>
+                      <td style="min-width:170px;">
+                        ${g.groups.length ? progressBarHTML('', g.avgProgress) : '<span style="font-size:12px;color:var(--ink-muted);">No groups yet</span>'}
+                      </td>
+                      <td style="font-size:12.5px;color:var(--ink-secondary);">${g.lastLogin}</td>
+                      <td>${statusBadgeHTML(g.status)}</td>
+                      <td style="text-align:right;">
+                        <div class="row" style="justify-content:flex-end;">
+                          <button class="btn btn-secondary btn-xs" onclick="showToast('Credentials re-sent to ${g.email}', 'cyan')">Resend creds</button>
+                          <button class="btn btn-primary btn-xs" onclick="STATE.selectedGuideId='${g.id}'; go('admin-guide-detail');">Inspect</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    function renderAdminCreateGuide() {
+      const last = STATE.lastProvisionedGuide;
+      return `
+        ${renderHeader('admin', 'admin-create-guide')}
+        <main class="workspace-container">
+          <div class="screen-header-row">
+            <div>
+              <h1 class="screen-h1">Provision New Guide &amp; Dispatch Credentials</h1>
+              <p class="screen-desc">Only Admins can create Guide entities. Generated credentials force password reset on first login.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="go('admin-guides')">← Back to Guides</button>
+          </div>
+
+          <div class="grid-2-equal">
+            <section class="card stack-16">
+              <h2 class="card-title">Guide Account Details</h2>
+              <form class="stack-16" onsubmit="handleAdminCreateGuide(event, true)">
+                <div class="field">
+                  <label class="field-label" for="cg2Name">Full Name &amp; Title</label>
+                  <input class="input" id="cg2Name" placeholder="e.g. Dr. K. Subramanian" required />
+                </div>
+                <div class="grid-2-equal">
+                  <div class="field">
+                    <label class="field-label" for="cg2Email">Institutional Email</label>
+                    <input class="input" id="cg2Email" type="email" placeholder="k.subramanian@college.edu" required />
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="cg2Dept">Department</label>
+                    <select class="select" id="cg2Dept">
+                      <option>CSE</option>
+                      <option>ECE</option>
+                      <option>IT</option>
+                      <option>Mech</option>
+                      <option>AI &amp; DS</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid-2-equal">
+                  <div class="field">
+                    <label class="field-label">Faculty Employee ID</label>
+                    <input class="input mono" value="FAC-2026-050" />
+                  </div>
+                  <div class="field">
+                    <label class="field-label">Max Group Allocation</label>
+                    <input class="input mono" type="number" value="5" min="1" max="15" />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" style="padding:11px;">Generate Credentials &amp; Send Invite</button>
+              </form>
+            </section>
+
+            <section class="card stack-16">
+              <div class="row-between">
+                <h2 class="card-title">Last Dispatched Credential Packet</h2>
+                <span class="badge badge-green"><span class="dot dot-green"></span>Email Sent</span>
+              </div>
+              <p class="card-subtitle" style="margin-top:-8px;">Share this packet securely or let the guide sign in using the automated email invite.</p>
+
+              <div class="card-subtle stack-12">
+                <div class="row-between"><span style="color:var(--ink-muted);">Guide</span><strong>${last.name} (${last.dept})</strong></div>
+                <div class="row-between"><span style="color:var(--ink-muted);">Login Email</span><span class="mono">${last.email}</span></div>
+                <div class="row-between"><span style="color:var(--ink-muted);">Employee ID</span><span class="mono">${last.empId}</span></div>
+                <div class="row-between" style="border-top:1px solid var(--border-subtle);padding-top:10px;">
+                  <span style="color:var(--ink-muted);">Temporary Password</span>
+                  <div class="row">
+                    <span class="mono" style="font-weight:700;background:var(--bg-surface);padding:4px 10px;border-radius:6px;border:1px solid var(--border-default);">${last.tempPass}</span>
+                    <button class="btn btn-secondary btn-xs" onclick="copyText('${last.tempPass}', 'Temporary password copied')">Copy</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row-between" style="font-size:12px;color:var(--ink-muted);">
+                <span>Dispatched: ${last.sentAt}</span>
+                <span>Expires in 72 hours</span>
+              </div>
+            </section>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderAdminGuideDetail() {
+      const guide = STATE.guides.find(g => g.id === STATE.selectedGuideId) || STATE.guides[0];
+      const guideGroups = Object.values(STATE.groups).filter(gr => gr.guideId === guide.id);
+      return `
+        ${renderHeader('admin', 'admin-guide-detail')}
+        <main class="workspace-container stack-20">
+          <div class="screen-header-row">
+            <div>
+              <div class="row" style="margin-bottom:4px;">
+                <h1 class="screen-h1">${guide.name}</h1>
+                ${statusBadgeHTML(guide.status)}
+                <span class="badge badge-neutral mono">${guide.dept}</span>
+              </div>
+              <p class="screen-desc">${guide.email} · Last active: ${guide.lastLogin}</p>
+            </div>
+            <div class="row">
+              <button class="btn btn-secondary" onclick="showToast('Password reset link dispatched to ${guide.email}', 'cyan')">Reset credentials</button>
+              <button class="btn btn-secondary" onclick="go('admin-overview')">← Back to Overview</button>
+            </div>
+          </div>
+
+          <section class="kpi-grid">
+            <div class="stat-card">
+              <div class="stat-label"><span>Assigned Groups</span><span class="dot dot-blue"></span></div>
+              <div class="stat-value">${guide.groups.length}</div>
+              <div class="stat-sub">Capacity: ${guide.groups.length} / 5 groups</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label"><span>Supervised Students</span><span class="dot dot-neutral"></span></div>
+              <div class="stat-value">${guide.students}</div>
+              <div class="stat-sub">Across active project teams</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label"><span>Avg Completion</span><span class="dot dot-${pctTone(guide.avgProgress)}"></span></div>
+              <div class="stat-value">${guide.avgProgress}%</div>
+              <div class="stat-sub">Weighted across group phases</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label"><span>Profile Status</span><span class="dot dot-${pctTone(guide.profilePct)}"></span></div>
+              <div class="stat-value">${guide.profilePct}%</div>
+              <div class="stat-sub">${guide.profilePct < 100 ? 'Missing research area' : 'Fully completed'}</div>
+            </div>
+          </section>
+
+          <section class="card stack-16">
+            <div class="row-between">
+              <div>
+                <h2 class="card-title">Assigned Groups &amp; Student Rosters</h2>
+                <p class="card-subtitle">Strict admin oversight of which guide supervises which groups and their live RGB progress.</p>
+              </div>
+              <select class="select" style="width:220px;" onchange="STATE.selectedGuideId=this.value; render();">
+                ${STATE.guides.map(g => `<option value="${g.id}" ${g.id === guide.id ? 'selected' : ''}>${g.name} (${g.dept})</option>`).join('')}
+              </select>
+            </div>
+
+            ${guideGroups.length ? `
+              <div class="stack-12">
+                ${guideGroups.map(gr => {
+                  const overall = getOverallPct(gr);
+                  return `
+                    <div class="card-subtle stack-12">
+                      <div class="row-between" style="flex-wrap:wrap;">
+                        <div>
+                          <div class="row">
+                            <strong style="font-size:15px;">${gr.id} · ${gr.projectTitle}</strong>
+                            ${statusBadgeHTML(gr.reviewStatus)}
+                            <span class="mono" style="font-size:12px;color:var(--ink-muted);">Code: ${gr.code}</span>
+                          </div>
+                          <div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;">Due ${gr.dueDate} · ${gr.students.length} students enrolled</div>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="showToast('Reassignment modal opened for ${gr.id}', 'amber')">Reassign guide</button>
+                      </div>
+                      ${progressBarHTML('Overall completion', overall)}
+                      <div class="row-wrap">
+                        ${gr.students.map(st => `<span class="chip" style="background:var(--bg-surface);">${st.name} <span class="mono" style="color:var(--ink-muted);font-size:11px;">${st.reg}</span></span>`).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="card-subtle" style="text-align:center;padding:32px;color:var(--ink-muted);">
+                No groups assigned to ${guide.name} yet. Once the guide activates their account, created groups will appear here automatically.
+              </div>
+            `}
+          </section>
+        </main>
+      `;
+    }
+
+    function renderAdminAnalytics() {
+      return `
+        ${renderHeader('admin', 'admin-analytics')}
+        <main class="workspace-container stack-20">
+          <div class="screen-header-row">
+            <div>
+              <h1 class="screen-h1">Institution Analytics &amp; Audit Logs</h1>
+              <p class="screen-desc">Real-time platform usage, lagging groups without projects, and immutable governance events.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="showToast('Exported institution CSV report', 'green')">Export CSV report</button>
+          </div>
+
+          <div class="grid-2-equal">
+            <section class="card stack-16">
+              <div class="row-between">
+                <h2 class="card-title">Platform Activity Pulse (132 Users)</h2>
+                <span class="badge badge-green"><span class="dot dot-green"></span>73% Active Weekly</span>
+              </div>
+              <div class="stacked-bar" aria-label="User activity breakdown">
+                <div class="rgb-green" style="width:52%" title="High activity (69)"></div>
+                <div class="rgb-blue" style="width:21%" title="Moderate activity (28)"></div>
+                <div class="rgb-amber" style="width:16%" title="Low activity (21)"></div>
+                <div class="rgb-red" style="width:11%" title="Inactive >14d (14)"></div>
+              </div>
+              <div class="row-wrap" style="font-size:12px;color:var(--ink-secondary);gap:14px;">
+                <span class="row" style="gap:6px;"><span class="dot dot-green"></span>High (69)</span>
+                <span class="row" style="gap:6px;"><span class="dot dot-blue"></span>Moderate (28)</span>
+                <span class="row" style="gap:6px;"><span class="dot dot-amber"></span>Low (21)</span>
+                <span class="row" style="gap:6px;"><span class="dot dot-red"></span>Inactive (14)</span>
+              </div>
+              <div style="border-top:1px solid var(--border-subtle);padding-top:14px;" class="stack-12">
+                <div class="section-title" style="margin-bottom:4px;">Groups Yet to Register a Project (2)</div>
+                <div class="row-between card-subtle">
+                  <div><strong>G5 · Unassigned Project</strong><div style="font-size:12px;color:var(--ink-muted);">Guide: Prof. S. Devi (ECE) · 4 students joined</div></div>
+                  <span class="badge badge-amber"><span class="dot dot-amber"></span>Pending</span>
+                </div>
+                <div class="row-between card-subtle">
+                  <div><strong>G8 · Unassigned Project</strong><div style="font-size:12px;color:var(--ink-muted);">Guide: Dr. R. Joseph (IT) · 5 students joined</div></div>
+                  <span class="badge badge-amber"><span class="dot dot-amber"></span>Pending</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card stack-16">
+              <div class="row-between">
+                <h2 class="card-title">System Audit Trail</h2>
+                <span class="badge badge-neutral mono">IMMUTABLE</span>
+              </div>
+              <div class="timeline">
+                ${STATE.auditLogs.map(log => `
+                  <div class="timeline-item">
+                    <div class="timeline-dot-col"><span class="dot dot-${log.tone}"></span></div>
+                    <div style="flex:1;">
+                      <div class="row-between">
+                        <span style="font-weight:600;font-size:13px;">${log.action}</span>
+                        <span class="mono" style="font-size:11px;color:var(--ink-muted);">${log.time}</span>
+                      </div>
+                      <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">
+                        <strong>${log.actor}</strong> (${log.role}) → ${log.target}
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        </main>
+      `;
+    }
+
+    /* =========================================================================
+       03 · GUIDE WORKSPACE (5 SCREENS)
+       ========================================================================= */
+    function renderGuideWorkspace() {
+      const myGroups = Object.values(STATE.groups).filter(g => g.guideId === 'guide-kumar');
+      const activeG = STATE.groups[STATE.selectedGroupId] || myGroups[0];
+      const overall = getOverallPct(activeG);
+      const profPct = getGuideProfilePct();
+      const latestLog = activeG.logs[0];
+      const attentionGroups = myGroups.filter(g => g.id !== activeG.id);
+
+      return `
+        ${renderHeader('guide', 'guide-workspace')}
+        <main class="workspace-container">
+          <div class="grid-guide">
+            <!-- Left Rail: My Profile + My Groups (Reference #3) -->
+            <aside class="stack-20">
+              <section class="card stack-12">
+                <h2 class="card-title">My profile</h2>
+                ${progressBarHTML('Profile completed', profPct, profPct === 100 ? 'green' : 'green')}
+                <p style="margin:0;font-size:12.5px;color:var(--ink-muted);">
+                  ${profPct < 100 ? 'Add your research area to finish.' : 'Profile complete · visible to students.'}
+                </p>
+                <button class="btn btn-secondary btn-full" onclick="go('guide-profile')">
+                  ${profPct < 100 ? 'Complete profile' : 'Edit profile'}
+                </button>
+              </section>
+
+              <section class="card stack-12">
+                <div class="row-between">
+                  <h2 class="card-title">My groups</h2>
+                  <button class="btn btn-secondary btn-sm" onclick="go('guide-create-group')">+ New group</button>
+                </div>
+                <div class="stack-8">
+                  ${myGroups.map(g => {
+                    const pct = getOverallPct(g);
+                    return `
+                      <button class="group-tile ${g.id === activeG.id ? 'active' : ''}" onclick="STATE.selectedGroupId='${g.id}'; render();">
+                        <div class="group-tile-title">
+                          <span>${g.id} · ${g.projectTitle.replace(' System', '')}</span>
+                          <span class="dot dot-${pctTone(pct)}"></span>
+                        </div>
+                        <div class="group-tile-meta">${g.students.length} students · ${pct}% complete</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+            </aside>
+
+            <!-- Center Panel: Active Group Progress + Projects Needing Attention (Reference #3) -->
+            <section class="stack-20">
+              <div class="card stack-16">
+                <div class="row-between" style="flex-wrap:wrap;">
+                  <div>
+                    <h1 class="card-title" style="font-size:17px;">${activeG.id} · ${activeG.projectTitle}</h1>
+                    <p class="card-subtitle">Due ${activeG.dueDate} · ${statusBadgeHTML(activeG.reviewStatus)}</p>
+                  </div>
+                  <div class="join-code-pill">
+                    <span>Join code</span>
+                    <span class="join-code-val">${activeG.code}</span>
+                    <button class="btn btn-secondary btn-xs" onclick="copyText('${activeG.code}', 'Join code copied')">Copy</button>
+                  </div>
+                </div>
+
+                <div class="stack-12">
+                  ${progressBarHTML('Overall completion', overall)}
+                  ${activeG.phases.map(ph => progressBarHTML(ph.name, ph.pct)).join('')}
+                </div>
+
+                <div class="row-between" style="border-top:1px solid var(--border-subtle);padding-top:14px;flex-wrap:wrap;">
+                  <div style="font-size:13px;color:var(--ink-secondary);">
+                    <strong style="color:var(--ink-primary);">Students:</strong> ${activeG.students.map(s => s.name).join(', ')}
+                  </div>
+                  <div class="row">
+                    <button class="btn btn-subtle btn-sm" onclick="go('guide-roster')">Manage roster</button>
+                    <button class="btn btn-secondary btn-sm" onclick="openAddStudentModal('${activeG.id}')">+ Add student</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card stack-16">
+                <div class="row-between">
+                  <h2 class="card-title">Projects needing attention</h2>
+                  <button class="btn btn-subtle btn-xs" onclick="go('guide-reviews')">View all logs →</button>
+                </div>
+                ${attentionGroups.map(ag => `
+                  <div style="cursor:pointer;" onclick="STATE.selectedGroupId='${ag.id}'; render();">
+                    ${progressBarHTML(`${ag.id} · ${ag.projectTitle}`, getOverallPct(ag))}
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- Right Panel: Latest Update & Feedback Composer (Reference #3) -->
+            <aside class="card stack-16">
+              <h2 class="card-title">Latest update</h2>
+
+              ${latestLog ? `
+                <div class="card-subtle stack-8">
+                  <div class="row-between">
+                    <strong style="font-size:13px;">${latestLog.author} · ${latestLog.date} · <span class="mono">${latestLog.overall}%</span></strong>
+                    ${statusBadgeHTML(latestLog.status)}
+                  </div>
+                  <p style="margin:0;font-size:13px;color:var(--ink-secondary);line-height:1.45;">${latestLog.note}</p>
+                </div>
+              ` : `<div class="card-subtle">No student updates logged yet.</div>`}
+
+              <form class="stack-12" onsubmit="handleSendFeedback(event, '${activeG.id}')">
+                <div class="field">
+                  <label class="field-label" for="fbMsg">Feedback to group</label>
+                  <textarea class="textarea" id="fbMsg" placeholder="Write your feedback and actionable next steps..." required></textarea>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="fbStatus">Review status</label>
+                  <select class="select" id="fbStatus">
+                    <option value="On track">On track</option>
+                    <option value="Needs revision">Needs revision</option>
+                    <option value="Blocked">Blocked</option>
+                    <option value="Approved">Approved</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" style="padding:11px;">Send feedback</button>
+              </form>
+            </aside>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderGuideCreateGroup() {
+      const previewCode = window.__draftGroupCode || (window.__draftGroupCode = generateJoinCode());
+      return `
+        ${renderHeader('guide', 'guide-create-group')}
+        <main class="workspace-container">
+          <div class="screen-header-row">
+            <div>
+              <h1 class="screen-h1">Create Student Group &amp; Generate Join Code</h1>
+              <p class="screen-desc">Groups organize multiple students under your supervision. Share the unique code so students can join.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="go('guide-workspace')">← Back to Workspace</button>
+          </div>
+
+          <div class="grid-2-equal">
+            <section class="card stack-16">
+              <h2 class="card-title">New Group Configuration</h2>
+              <form class="stack-16" onsubmit="handleCreateGroup(event)">
+                <div class="grid-2-equal">
+                  <div class="field">
+                    <label class="field-label" for="ngCodeId">Group Label</label>
+                    <input class="input mono" id="ngCodeId" value="G${Object.keys(STATE.groups).length + 1}" required />
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="ngMax">Max Students</label>
+                    <input class="input mono" id="ngMax" type="number" min="2" max="8" value="5" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="ngProj">Initial Project / Track Name</label>
+                  <input class="input" id="ngProj" placeholder="e.g. Campus Energy Forecasting" required />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="ngDue">Target Completion Date</label>
+                  <input class="input" id="ngDue" value="15 Apr 2027" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="ngFirstStudent">Pre-enroll Student (optional)</label>
+                  <input class="input" id="ngFirstStudent" placeholder="e.g. Praveen · 22CSE108" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" style="padding:11px;">Create Group &amp; Activate Code</button>
+              </form>
+            </section>
+
+            <section class="card stack-16">
+              <div class="row-between">
+                <h2 class="card-title">Auto-Generated Group Join Code</h2>
+                <span class="badge badge-cyan"><span class="dot dot-cyan"></span>Unique Code</span>
+              </div>
+              <div class="card-subtle stack-12" style="text-align:center;padding:28px 20px;">
+                <div style="font-size:12px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.08em;">Share with Students</div>
+                <div class="mono" style="font-size:32px;font-weight:700;letter-spacing:0.08em;color:var(--ink-primary);">${previewCode}</div>
+                <div class="row" style="justify-content:center;">
+                  <button class="btn btn-secondary btn-sm" onclick="copyText('${previewCode}', 'Join code copied')">Copy code</button>
+                  <button class="btn btn-subtle btn-sm" onclick="window.__draftGroupCode=generateJoinCode(); render();">Regenerate</button>
+                </div>
+              </div>
+              <div class="stack-8" style="font-size:12.5px;color:var(--ink-secondary);">
+                <div><strong>How students join:</strong></div>
+                <div>1. Student opens Progresso Sign In → <em>New student?</em></div>
+                <div>2. Enters <span class="mono">${previewCode}</span> + their register number.</div>
+                <div>3. Automatically enrolled under <strong>${STATE.guideProfile.name}</strong> and unlocked to register &amp; log project progress.</div>
+              </div>
+            </section>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderGuideRoster() {
+      const myGroups = Object.values(STATE.groups).filter(g => g.guideId === 'guide-kumar');
+      const activeG = STATE.groups[STATE.selectedGroupId] || myGroups[0];
+      return `
+        ${renderHeader('guide', 'guide-roster')}
+        <main class="workspace-container stack-20">
+          <div class="screen-header-row">
+            <div>
+              <h1 class="screen-h1">Group &amp; Student Roster Management</h1>
+              <p class="screen-desc">Manage enrolled students, add members directly, or rotate the group join code.</p>
+            </div>
+            <div class="row">
+              <select class="select" style="width:240px;" onchange="STATE.selectedGroupId=this.value; render();">
+                ${myGroups.map(g => `<option value="${g.id}" ${g.id === activeG.id ? 'selected' : ''}>${g.id} · ${g.projectTitle}</option>`).join('')}
+              </select>
+              <button class="btn btn-primary" onclick="openAddStudentModal('${activeG.id}')">+ Add student</button>
+            </div>
+          </div>
+
+          <section class="card stack-16">
+            <div class="row-between" style="flex-wrap:wrap;">
+              <div class="row">
+                <h2 class="card-title">${activeG.id} · ${activeG.projectTitle}</h2>
+                <span class="badge badge-neutral mono">${activeG.students.length} students</span>
+              </div>
+              <div class="join-code-pill">
+                <span>Active join code</span>
+                <span class="join-code-val">${activeG.code}</span>
+                <button class="btn btn-secondary btn-xs" onclick="copyText('${activeG.code}', 'Join code copied')">Copy</button>
+                <button class="btn btn-subtle btn-xs" onclick="STATE.groups['${activeG.id}'].code=generateJoinCode(); showToast('Join code rotated!', 'amber'); render();">Rotate</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Register No.</th>
+                    <th>Project Role</th>
+                    <th>Logs Submitted</th>
+                    <th>Last Activity</th>
+                    <th style="text-align:right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${activeG.students.map((st, idx) => `
+                    <tr>
+                      <td style="font-weight:600;">${st.name}</td>
+                      <td class="mono">${st.reg}</td>
+                      <td>${st.role}</td>
+                      <td>
+                        <span class="badge badge-${st.logs >= 6 ? 'green' : st.logs >= 4 ? 'blue' : 'amber'} mono">${st.logs} updates</span>
+                      </td>
+                      <td style="color:var(--ink-secondary);">${st.lastActive}</td>
+                      <td style="text-align:right;">
+                        <button class="btn btn-danger btn-xs" onclick="removeStudent('${activeG.id}', ${idx})">Remove</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    function renderGuideReviews() {
+      const myGroups = Object.values(STATE.groups).filter(g => g.guideId === 'guide-kumar');
+      const activeG = STATE.groups[STATE.guideReviewGroupFilter] || myGroups[0];
+      return `
+        ${renderHeader('guide', 'guide-reviews')}
+        <main class="workspace-container stack-20">
+          <div class="screen-header-row">
+            <div>
+              <h1 class="screen-h1">Project Review &amp; Submission Feed</h1>
+              <p class="screen-desc">Inspect every student progress log, phase completion jump, and feedback history.</p>
+            </div>
+            <div class="seg-group">
+              ${myGroups.map(g => `
+                <button class="seg-btn ${g.id === activeG.id ? 'active' : ''}" onclick="STATE.guideReviewGroupFilter='${g.id}'; render();">${g.id} · ${g.projectTitle.split(' ')[0]}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid-admin">
+            <section class="card stack-16">
+              <div class="row-between">
+                <h2 class="card-title">Student Status Logs · ${activeG.id}</h2>
+                <span class="mono" style="font-size:12px;color:var(--ink-muted);">Overall: ${getOverallPct(activeG)}%</span>
+              </div>
+              <div class="stack-12">
+                ${activeG.logs.map(l => `
+                  <div class="card-subtle stack-8">
+                    <div class="row-between" style="flex-wrap:wrap;">
+                      <div class="row">
+                        <strong>${l.author}</strong>
+                        <span class="badge badge-neutral">${l.phase}</span>
+                        <span class="mono" style="font-size:12px;font-weight:700;color:var(--rgb-green);">${l.delta}</span>
+                        <span class="mono" style="font-size:12px;color:var(--ink-secondary);">→ ${l.overall}% overall</span>
+                      </div>
+                      <div class="row">
+                        ${statusBadgeHTML(l.status)}
+                        <span class="mono" style="font-size:11.5px;color:var(--ink-muted);">${l.date}</span>
+                      </div>
+                    </div>
+                    <p style="margin:0;font-size:13px;color:var(--ink-primary);">${l.note}</p>
+                    <div class="row-between" style="font-size:12px;color:var(--ink-muted);">
+                      <span>Artifact: <span class="mono" style="color:var(--ink-secondary);">${l.link}</span></span>
+                      <span>Phase completion: <strong class="mono">${l.pct}%</strong></span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <aside class="card stack-16">
+              <h2 class="card-title">Sent Feedback History</h2>
+              <div class="stack-12">
+                ${activeG.feedbacks.map(f => `
+                  <div class="card-subtle stack-8">
+                    <div class="row-between">
+                      <span class="mono" style="font-size:11.5px;color:var(--ink-muted);">${f.date}</span>
+                      ${statusBadgeHTML(f.verdict)}
+                    </div>
+                    <p style="margin:0;font-size:13px;color:var(--ink-primary);">${f.message}</p>
+                    <div style="font-size:11.5px;color:var(--ink-muted);">Snapshot: ${f.snapshot}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <button class="btn btn-primary btn-full" onclick="STATE.selectedGroupId='${activeG.id}'; go('guide-workspace');">Compose new feedback →</button>
+            </aside>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderGuideProfile() {
+      const p = STATE.guideProfile;
+      const pct = getGuideProfilePct();
+      return `
+        ${renderHeader('guide', 'guide-profile')}
+        <main class="workspace-container" style="max-width:920px;">
+          <div class="screen-header-row">
+            <div>
+              <h1 class="screen-h1">Guide Profile &amp; Supervision Preferences</h1>
+              <p class="screen-desc">Complete all fields so students and Admins see your specialization and review office hours.</p>
+            </div>
+            <span class="badge badge-${pct === 100 ? 'green' : 'blue'} mono">${pct}% COMPLETED</span>
+          </div>
+
+          <section class="card stack-20">
+            ${progressBarHTML('Profile completion meter', pct, pct === 100 ? 'green' : 'blue', true)}
+            <form class="stack-16" onsubmit="handleSaveGuideProfile(event)">
+              <div class="grid-2-equal">
+                <div class="field">
+                  <label class="field-label" for="gpName">Full Name</label>
+                  <input class="input" id="gpName" value="${p.name}" required />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="gpEmp">Employee ID (Admin locked)</label>
+                  <input class="input mono" id="gpEmp" value="${p.empId}" disabled style="background:var(--bg-subtle);color:var(--ink-muted);" />
+                </div>
+              </div>
+              <div class="grid-2-equal">
+                <div class="field">
+                  <label class="field-label" for="gpDept">Department</label>
+                  <input class="input" id="gpDept" value="${p.dept}" required />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="gpDesig">Designation</label>
+                  <input class="input" id="gpDesig" value="${p.designation}" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="gpResearch">Research Area &amp; Project Domains ${!p.researchArea ? '<span class="badge badge-amber" style="margin-left:6px;">Required for 100%</span>' : ''}</label>
+                <input class="input" id="gpResearch" placeholder="e.g. Computer Vision, Embedded AI, Web Systems" value="${p.researchArea}" />
+              </div>
+              <div class="grid-2-equal">
+                <div class="field">
+                  <label class="field-label" for="gpHours">Weekly Office / Review Hours</label>
+                  <input class="input" id="gpHours" value="${p.officeHours}" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="gpAlert">Flag group inactive after (days)</label>
+                  <input class="input mono" id="gpAlert" type="number" min="2" max="30" value="${p.alertDays}" />
+                </div>
+              </div>
+              <div class="row-between">
+                <button type="button" class="btn btn-secondary" onclick="go('guide-workspace')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save profile</button>
+              </div>
+            </form>
+          </section>
+        </main>
+      `;
+    }
+
+    /* =========================================================================
+       04 · STUDENT DASHBOARD (5 SCREENS)
+       ========================================================================= */
+    function renderStudentDashboard() {
+      const g = STATE.groups[STATE.studentActiveGroupId] || STATE.groups.G1;
+      const overall = getOverallPct(g);
+      const latestFb = g.feedbacks[0];
+      const defaultPhase = g.phases[1] || g.phases[0];
+
+      return `
+        ${renderHeader('student', 'student-dashboard')}
+        <main class="workspace-container">
+          <div class="grid-student">
+            <!-- Left Main Column: Project Progress + Log Today's Status (Reference #4) -->
+            <section class="stack-20">
+              <div class="card stack-16">
+                <div class="row-between" style="flex-wrap:wrap;">
+                  <div>
+                    <h1 class="card-title" style="font-size:18px;">${g.projectTitle}</h1>
+                    <p class="card-subtitle">Guide: ${g.guideName} · Due ${g.dueDate} · ${statusBadgeHTML(g.reviewStatus)}</p>
+                  </div>
+                  <button class="btn btn-secondary btn-sm" onclick="go('student-add-project')">+ Add project</button>
+                </div>
+
+                <div class="stack-12">
+                  ${progressBarHTML('Overall completion', overall)}
+                  ${g.phases.map(ph => progressBarHTML(ph.name, ph.pct)).join('')}
+                </div>
+              </div>
+
+              <div class="card stack-16">
+                <h2 class="card-title">Log today’s status</h2>
+                <form class="stack-14" style="display:flex;flex-direction:column;gap:14px;" onsubmit="handleStudentLogSubmit(event)">
+                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+                    <div class="field">
+                      <label class="field-label" for="logPhase">Phase</label>
+                      <select class="select" id="logPhase" onchange="syncPhasePctInput(this.value)">
+                        ${g.phases.map(ph => `<option value="${ph.name}" ${ph.name === defaultPhase.name ? 'selected' : ''}>${ph.name}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label class="field-label" for="logPct">Phase completion (%)</label>
+                      <input class="input mono" id="logPct" type="number" min="0" max="100" value="${defaultPhase.pct}" oninput="document.getElementById('logPctRange').value=this.value" required />
+                    </div>
+                    <div class="field">
+                      <label class="field-label" for="logStatus">Status</label>
+                      <select class="select" id="logStatus">
+                        <option value="In progress">In progress</option>
+                        <option value="On track">On track</option>
+                        <option value="Blocked">Blocked</option>
+                        <option value="Completed">Completed</option>
+                      </select>
+                    </div>
+                  </div>
+                  <input class="rgb-slider" id="logPctRange" type="range" min="0" max="100" value="${defaultPhase.pct}" oninput="document.getElementById('logPct').value=this.value" aria-label="Phase completion slider" />
+                  <div class="field">
+                    <label class="field-label" for="logNote">What did you do? Any blockers?</label>
+                    <textarea class="textarea" id="logNote" placeholder="Summarize tasks completed today, test results, or any blockers for your guide..." required></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-full" style="padding:11px;">Submit update</button>
+                </form>
+              </div>
+            </section>
+
+            <!-- Right Column: Guide Feedback + History + Join Another Group (Reference #4) -->
+            <aside class="stack-20">
+              <section class="card stack-12">
+                <div class="row-between">
+                  <h2 class="card-title">Guide feedback</h2>
+                  <button class="btn btn-subtle btn-xs" onclick="go('student-feedback')">All (${g.feedbacks.length}) →</button>
+                </div>
+                ${latestFb ? `
+                  <div class="card-subtle stack-8">
+                    <div class="row-between">
+                      <strong style="font-size:13px;">${latestFb.guide} · ${latestFb.date}</strong>
+                      ${statusBadgeHTML(latestFb.verdict)}
+                    </div>
+                    <p style="margin:0;font-size:13px;color:var(--ink-secondary);line-height:1.45;">${latestFb.message}</p>
+                  </div>
+                ` : `<div class="card-subtle">No guide feedback yet.</div>`}
+              </section>
+
+              <section class="card stack-12">
+                <div class="row-between">
+                  <h2 class="card-title">History</h2>
+                  <button class="btn btn-subtle btn-xs" onclick="go('student-history')">Full log →</button>
+                </div>
+                <div class="stack-12">
+                  ${g.logs.slice(0, 3).map(l => `
+                    <div style="padding-bottom:10px;border-bottom:1px solid var(--border-subtle);">
+                      <div class="row-between">
+                        <strong style="font-size:13px;">${l.date} · <span class="mono">${l.overall}%</span></strong>
+                        <span class="dot dot-${pctTone(l.overall)}"></span>
+                      </div>
+                      <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">${l.note}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </section>
+
+              <section class="card stack-12">
+                <h2 class="card-title">Join another group</h2>
+                <form class="stack-12" onsubmit="handleStudentQuickJoin(event)">
+                  <div class="field">
+                    <label class="field-label" for="quickJoinCode">Group code</label>
+                    <input class="input mono" id="quickJoinCode" placeholder="e.g. PRG-4C9N" required />
+                  </div>
+                  <button type="submit" class="btn btn-secondary btn-full">Join</button>
+                </form>
+              </section>
+            </aside>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderStudentAddProject() {
+      const g = STATE.groups[STATE.studentActiveGroupId] || STATE.groups.G1;
+      return `
+        ${renderHeader('student', 'student-add-project')}
+        <main class="workspace-container" style="max-width:960px;">
+          <div class="screen-header-row">
+            <div>
+              <h1 class="screen-h1">Add / Configure Group Project</h1>
+              <p class="screen-desc">Define your project scope, tech stack, deadline, and phase weight distribution for ${g.id}.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="go('student-dashboard')">← Back to Dashboard</button>
+          </div>
+
+          <section class="card stack-20">
+            <div class="card-subtle row-between" style="flex-wrap:wrap;">
+              <div>
+                <div style="font-size:12px;color:var(--ink-muted);">LINKED GROUP &amp; SUPERVISOR</div>
+                <div style="font-weight:600;margin-top:2px;">${g.id} (${g.code}) · Supervised by ${g.guideName}</div>
+              </div>
+              <span class="badge badge-blue"><span class="dot dot-blue"></span>${g.dept}</span>
+            </div>
+
+            <form class="stack-16" onsubmit="handleSaveProjectConfig(event)">
+              <div class="grid-2-equal">
+                <div class="field">
+                  <label class="field-label" for="projTitle">Project Title</label>
+                  <input class="input" id="projTitle" value="${g.projectTitle}" required />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="projDue">Target Submission Deadline</label>
+                  <input class="input" id="projDue" value="${g.dueDate}" required />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="projAbs">Problem Statement &amp; Abstract</label>
+                <textarea class="textarea" id="projAbs">${g.abstract}</textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="projStack">Tech Stack (comma separated)</label>
+                <input class="input" id="projStack" value="${g.techStack.join(', ')}" />
+              </div>
+
+              <div class="stack-12" style="border-top:1px solid var(--border-subtle);padding-top:16px;">
+                <div class="row-between">
+                  <h3 class="section-title" style="margin:0;">Phase Weights (must equal 100%)</h3>
+                  <span class="badge badge-green mono">TOTAL: 100%</span>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:12px;">
+                  ${g.phases.map((ph, i) => `
+                    <div class="card-subtle stack-8">
+                      <div style="font-weight:600;">${ph.name}</div>
+                      <div class="field">
+                        <label class="field-hint">Weight (%)</label>
+                        <input class="input mono" type="number" id="pw_${i}" value="${ph.weight}" min="5" max="80" />
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="row-between">
+                <button type="button" class="btn btn-secondary" onclick="go('student-dashboard')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save project to dashboard</button>
+              </div>
+            </form>
+          </section>
+        </main>
+      `;
+    }
+
+    function renderStudentHistory() {
+      const g = STATE.groups[STATE.studentActiveGroupId] || STATE.groups.G1;
+      const filtered = g.logs.filter(l => STATE.studentHistoryFilter === 'All' || l.phase === STATE.studentHistoryFilter || l.status === STATE.studentHistoryFilter);
+      return `
+        ${renderHeader('student', 'student-history')}
+        <main class="workspace-container stack-20">
+          <div class="screen-header-row">
+            <div>
+              <h1 class="screen-h1">Detailed Progress Log &amp; Milestone History</h1>
+              <p class="screen-desc">Full audit trail of every status entry logged by ${g.id} · ${g.projectTitle}.</p>
+            </div>
+            <button class="btn btn-primary" onclick="go('student-dashboard')">+ Log new update</button>
+          </div>
+
+          <section class="card stack-16">
+            <div class="row-between" style="flex-wrap:wrap;">
+              <div class="seg-group">
+                ${['All', 'Design', 'Development', 'Testing', 'Blocked'].map(f => `
+                  <button class="seg-btn ${STATE.studentHistoryFilter === f ? 'active' : ''}" onclick="STATE.studentHistoryFilter='${f}'; render();">${f}</button>
+                `).join('')}
+              </div>
+              <span class="mono" style="font-size:12px;color:var(--ink-muted);">${filtered.length} entries</span>
+            </div>
+
+            <div class="stack-12">
+              ${filtered.map(l => `
+                <div class="card-subtle stack-8">
+                  <div class="row-between" style="flex-wrap:wrap;">
+                    <div class="row">
+                      <span class="mono" style="font-weight:700;">${l.date}</span>
+                      <span class="badge badge-neutral">${l.phase} · ${l.pct}%</span>
+                      <span class="mono" style="font-size:12px;font-weight:700;color:var(--rgb-green);">${l.delta}</span>
+                      <span style="font-size:12.5px;color:var(--ink-muted);">Logged by <strong style="color:var(--ink-primary);">${l.author}</strong></span>
+                    </div>
+                    <div class="row">
+                      ${statusBadgeHTML(l.status)}
+                      <span class="badge badge-${pctTone(l.overall)} mono">${l.overall}% overall</span>
+                    </div>
+                  </div>
+                  <p style="margin:0;font-size:13.5px;color:var(--ink-primary);">${l.note}</p>
+                  <div style="font-size:12px;color:var(--ink-muted);">Reference: <span class="mono">${l.link}</span></div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    function renderStudentFeedback() {
+      const g = STATE.groups[STATE.studentActiveGroupId] || STATE.groups.G1;
+      return `
+        ${renderHeader('student', 'student-feedback')}
+        <main class="workspace-container stack-20" style="max-width:1040px;">
+          <div class="screen-header-row">
+            <div>
+              <h1 class="screen-h1">Guide Feedback &amp; Action Center</h1>
+              <p class="screen-desc">Evaluations from ${g.guideName} tied to your project progress snapshots.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="go('student-dashboard')">← Back to Dashboard</button>
+          </div>
+
+          <div class="stack-16">
+            ${g.feedbacks.map((f, fIdx) => `
+              <section class="card stack-14" style="display:flex;flex-direction:column;gap:14px;">
+                <div class="row-between" style="flex-wrap:wrap;">
+                  <div class="row">
+                    <strong style="font-size:15px;">${f.guide}</strong>
+                    <span class="mono" style="font-size:12px;color:var(--ink-muted);">${f.date}</span>
+                    <span class="badge badge-neutral">Reviewed: ${f.snapshot}</span>
+                  </div>
+                  <div class="row">
+                    ${statusBadgeHTML(f.verdict)}
+                    ${f.acknowledged ? `<span class="badge badge-green">Acknowledged</span>` : `<button class="btn btn-primary btn-xs" onclick="ackFeedback('${g.id}', ${fIdx})">Acknowledge</button>`}
+                  </div>
+                </div>
+                <p style="margin:0;font-size:14px;color:var(--ink-primary);line-height:1.55;">${f.message}</p>
+                ${f.checklist && f.checklist.length ? `
+                  <div class="card-subtle stack-8">
+                    <div style="font-size:12px;font-weight:600;color:var(--ink-secondary);">Action Checklist</div>
+                    ${f.checklist.map((item, cIdx) => `
+                      <label class="row" style="cursor:pointer;font-size:13px;">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklist('${g.id}', ${fIdx}, ${cIdx})" />
+                        <span style="${item.done ? 'text-decoration:line-through;color:var(--ink-muted);' : ''}">${item.text}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </section>
+            `).join('')}
+          </div>
+        </main>
+      `;
+    }
+
+    function renderStudentGroups() {
+      const joined = STATE.studentJoinedGroups.map(id => STATE.groups[id]).filter(Boolean);
+      return `
+        ${renderHeader('student', 'student-groups')}
+        <main class="workspace-container stack-20">
+          <div class="screen-header-row">
+            <div>
+              <h1 class="screen-h1">My Groups, Teammates &amp; Join via Code</h1>
+              <p class="screen-desc">Switch between enrolled project groups or join another group using your guide’s invite code.</p>
+            </div>
+          </div>
+
+          <div class="grid-student">
+            <section class="stack-16">
+              ${joined.map(g => {
+                const overall = getOverallPct(g);
+                const isActive = g.id === STATE.studentActiveGroupId;
+                return `
+                  <div class="card stack-16" style="${isActive ? 'border-color:var(--neutral-950);' : ''}">
+                    <div class="row-between" style="flex-wrap:wrap;">
+                      <div>
+                        <div class="row">
+                          <h2 class="card-title">${g.id} · ${g.projectTitle}</h2>
+                          ${isActive ? '<span class="badge badge-green"><span class="dot dot-green"></span>Active workspace</span>' : ''}
+                        </div>
+                        <p class="card-subtitle">Guide: ${g.guideName} (${g.dept}) · Join code: <span class="mono">${g.code}</span></p>
+                      </div>
+                      <button class="btn ${isActive ? 'btn-secondary' : 'btn-primary'} btn-sm" onclick="STATE.studentActiveGroupId='${g.id}'; go('student-dashboard');">
+                        ${isActive ? 'Open dashboard' : 'Switch to group'}
+                      </button>
+                    </div>
+                    ${progressBarHTML('Overall project progress', overall)}
+                    <div class="stack-8">
+                      <div style="font-size:12px;color:var(--ink-muted);">Teammates (${g.students.length})</div>
+                      <div class="row-wrap">
+                        ${g.students.map(s => `<span class="chip">${s.name} <span class="mono" style="font-size:11px;color:var(--ink-muted);">${s.reg}</span></span>`).join('')}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </section>
+
+            <aside class="card stack-16">
+              <h2 class="card-title">Join another group via code</h2>
+              <p class="card-subtitle" style="margin-top:-8px;">Enter the 8-character code shared by your guide.</p>
+              <form class="stack-12" onsubmit="handleStudentQuickJoin(event)">
+                <div class="field">
+                  <label class="field-label" for="quickJoinCode">Group code</label>
+                  <input class="input mono" id="quickJoinCode" placeholder="e.g. PRG-4C9N or PRG-8L5T" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Verify &amp; Join Group</button>
+              </form>
+              <div class="card-subtle" style="font-size:12px;color:var(--ink-secondary);">
+                Available demo codes to test live:<br/>
+                <span class="mono" style="font-weight:600;color:var(--ink-primary);">PRG-4C9N</span> → G2 · Crop Disease AI<br/>
+                <span class="mono" style="font-weight:600;color:var(--ink-primary);">PRG-8L5T</span> → G3 · Library Bot
+              </div>
+            </aside>
+          </div>
+        </main>
+      `;
+    }
+
+    /* =========================================================================
+       INTERACTIVE HANDLERS (Live Cross-Role State Persistence)
+       ========================================================================= */
+    function setAuthRole(role) {
+      STATE.authRole = role;
+      render();
+    }
+
+    function handleSignIn(e) {
+      e.preventDefault();
+      if (STATE.authRole === 'Admin') {
+        showToast('Signed in to Admin Console', 'red');
+        go('admin-overview');
+      } else if (STATE.authRole === 'Guide') {
+        showToast('Signed in as Dr. A. Kumar (Guide)', 'blue');
+        go('guide-workspace');
+      } else {
+        showToast('Signed in as Bala · G1 (Student)', 'green');
+        go('student-dashboard');
+      }
+    }
+
+    function previewJoinCode(val) {
+      const code = val.trim().toUpperCase();
+      const match = Object.values(STATE.groups).find(g => g.code === code);
+      const box = document.getElementById('joinCodePreview');
+      if (!box) return;
+      if (match) {
+        box.innerHTML = `<span class="badge badge-green"><span class="dot dot-green"></span>Matched: ${match.id} · ${match.projectTitle} (${match.guideName})</span>`;
+      } else if (code.length >= 4) {
+        box.innerHTML = `<span style="color:var(--rgb-red);font-weight:500;">No group found for "${code}". Try PRG-7K2Q, PRG-4C9N, or PRG-8L5T.</span>`;
+      }
+    }
+
+    function handleStudentJoinSignup(e) {
+      e.preventDefault();
+      const code = (document.getElementById('joinCodeInput')?.value || 'PRG-7K2Q').trim().toUpperCase();
+      const match = Object.values(STATE.groups).find(g => g.code === code) || STATE.groups.G1;
+      STATE.studentActiveGroupId = match.id;
+      if (!STATE.studentJoinedGroups.includes(match.id)) STATE.studentJoinedGroups.push(match.id);
+      showToast(`Code ${match.code} verified! Reviewing group details.`, 'cyan');
+      go('auth-student-confirm');
+    }
+
+    function handleAdminCreateGuide(e, fromDedicated = false) {
+      e.preventDefault();
+      const name = document.getElementById(fromDedicated ? 'cg2Name' : 'cgName').value.trim();
+      const email = document.getElementById(fromDedicated ? 'cg2Email' : 'cgEmail').value.trim();
+      const dept = document.getElementById(fromDedicated ? 'cg2Dept' : 'cgDept').value.trim();
+      const tempPass = 'PRG-Tmp#' + Math.floor(1000 + Math.random() * 9000);
+      const newGuide = {
+        id: 'guide-' + Date.now(),
+        name,
+        email,
+        dept,
+        groups: [],
+        students: 0,
+        status: 'Invited',
+        avgProgress: 0,
+        profilePct: 20,
+        lastLogin: 'Invited just now',
+      };
+      STATE.guides.unshift(newGuide);
+      STATE.lastProvisionedGuide = {
+        name, email, dept,
+        empId: 'FAC-2026-0' + (50 + STATE.guides.length),
+        tempPass,
+        sentAt: 'Just now',
+      };
+      STATE.auditLogs.unshift({
+        time: 'Just now',
+        actor: 'Admin',
+        role: 'Admin',
+        action: 'Provisioned guide & sent credentials',
+        target: `${name} (${dept})`,
+        tone: 'violet',
+      });
+      showToast(`Guide "${name}" created & credentials dispatched!`, 'green');
+      if (fromDedicated) {
+        render();
+      } else {
+        openModal(`
+          <div class="stack-16">
+            <div class="row-between">
+              <h2 class="card-title">Credentials Sent to ${name}</h2>
+              <span class="badge badge-green"><span class="dot dot-green"></span>Provisioned</span>
+            </div>
+            <div class="card-subtle stack-8">
+              <div class="row-between"><span>Email</span><span class="mono">${email}</span></div>
+              <div class="row-between"><span>Department</span><strong>${dept}</strong></div>
+              <div class="row-between"><span>Temp Password</span><strong class="mono">${tempPass}</strong></div>
+            </div>
+            <div class="row-between">
+              <button class="btn btn-secondary" onclick="copyText('${tempPass}', 'Temp password copied')">Copy Password</button>
+              <button class="btn btn-primary" onclick="closeModal(); render();">Done</button>
+            </div>
+          </div>
+        `);
+      }
+    }
+
+    function handleCreateGroup(e) {
+      e.preventDefault();
+      const id = document.getElementById('ngCodeId').value.trim().toUpperCase();
+      const title = document.getElementById('ngProj').value.trim();
+      const due = document.getElementById('ngDue').value.trim() || '15 Apr 2027';
+      const firstSt = document.getElementById('ngFirstStudent').value.trim();
+      const code = window.__draftGroupCode || generateJoinCode();
+      const students = firstSt ? [{ name: firstSt.split('·')[0].trim(), reg: (firstSt.split('·')[1] || '22CSE108').trim(), logs: 0, lastActive: 'Just added', role: 'Member' }] : [];
+      STATE.groups[id] = {
+        id,
+        code,
+        guideId: 'guide-kumar',
+        guideName: STATE.guideProfile.name,
+        dept: STATE.guideProfile.dept,
+        projectTitle: title,
+        abstract: 'Newly initialized student group project.',
+        techStack: ['React', 'FastAPI'],
+        dueDate: due,
+        reviewStatus: 'Pending',
+        phases: [
+          { name: 'Design', pct: 0, weight: 25 },
+          { name: 'Development', pct: 0, weight: 50 },
+          { name: 'Testing', pct: 0, weight: 25 },
+        ],
+        students,
+        logs: [],
+        feedbacks: [],
+      };
+      const kumar = STATE.guides.find(g => g.id === 'guide-kumar');
+      if (kumar && !kumar.groups.includes(id)) {
+        kumar.groups.push(id);
+        kumar.students += students.length;
+      }
+      STATE.selectedGroupId = id;
+      window.__draftGroupCode = generateJoinCode();
+      showToast(`Group ${id} created with Join Code ${code}!`, 'green');
+      go('guide-workspace');
+    }
+
+    function openAddStudentModal(groupId) {
+      openModal(`
+        <div class="stack-16">
+          <div class="row-between">
+            <h2 class="card-title">Add Student to ${groupId}</h2>
+            <button class="btn btn-subtle btn-xs" onclick="closeModal()">✕</button>
+          </div>
+          <form class="stack-12" onsubmit="handleAddStudentSubmit(event, '${groupId}')">
+            <div class="field">
+              <label class="field-label">Student Full Name</label>
+              <input class="input" id="msName" placeholder="e.g. Vikram S." required />
+            </div>
+            <div class="field">
+              <label class="field-label">Register Number</label>
+              <input class="input mono" id="msReg" placeholder="e.g. 22CSE112" required />
+            </div>
+            <div class="field">
+              <label class="field-label">Project Role</label>
+              <input class="input" id="msRole" placeholder="e.g. Frontend / QA" value="Contributor" />
+            </div>
+            <div class="row-between" style="margin-top:6px;">
+              <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Add to ${groupId}</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleAddStudentSubmit(e, groupId) {
+      e.preventDefault();
+      const name = document.getElementById('msName').value.trim();
+      const reg = document.getElementById('msReg').value.trim().toUpperCase();
+      const role = document.getElementById('msRole').value.trim();
+      STATE.groups[groupId].students.push({ name, reg, logs: 0, lastActive: 'Just added', role });
+      closeModal();
+      showToast(`${name} (${reg}) added to ${groupId}`, 'green');
+      render();
+    }
+
+    function removeStudent(groupId, idx) {
+      const removed = STATE.groups[groupId].students.splice(idx, 1)[0];
+      showToast(`Removed ${removed.name} from ${groupId}`, 'amber');
+      render();
+    }
+
+    function handleSendFeedback(e, groupId) {
+      e.preventDefault();
+      const msg = document.getElementById('fbMsg').value.trim();
+      const verdict = document.getElementById('fbStatus').value;
+      const g = STATE.groups[groupId];
+      const overall = getOverallPct(g);
+      g.reviewStatus = verdict;
+      g.feedbacks.unshift({
+        id: 'F' + Date.now(),
+        date: 'Just now',
+        guide: STATE.guideProfile.name,
+        verdict,
+        snapshot: `Today · ${overall}% · Latest update`,
+        message: msg,
+        checklist: [],
+        acknowledged: false,
+      });
+      STATE.auditLogs.unshift({
+        time: 'Just now',
+        actor: STATE.guideProfile.name,
+        role: 'Guide',
+        action: `Sent feedback (${verdict})`,
+        target: `${g.id} · ${g.projectTitle}`,
+        tone: verdict === 'Blocked' ? 'red' : verdict === 'Needs revision' ? 'amber' : 'green',
+      });
+      showToast(`Feedback sent to ${g.id} (${verdict}) — live in Student Dashboard!`, 'green');
+      render();
+    }
+
+    function handleSaveGuideProfile(e) {
+      e.preventDefault();
+      STATE.guideProfile.name = document.getElementById('gpName').value.trim();
+      STATE.guideProfile.dept = document.getElementById('gpDept').value.trim();
+      STATE.guideProfile.designation = document.getElementById('gpDesig').value.trim();
+      STATE.guideProfile.researchArea = document.getElementById('gpResearch').value.trim();
+      STATE.guideProfile.officeHours = document.getElementById('gpHours').value.trim();
+      STATE.guideProfile.alertDays = Number(document.getElementById('gpAlert').value) || 7;
+      const pct = getGuideProfilePct();
+      const kumar = STATE.guides.find(g => g.id === 'guide-kumar');
+      if (kumar) kumar.profilePct = pct;
+      showToast(`Guide profile saved (${pct}% complete)`, 'green');
+      go('guide-workspace');
+    }
+
+    function syncPhasePctInput(phaseName) {
+      const g = STATE.groups[STATE.studentActiveGroupId] || STATE.groups.G1;
+      const ph = g.phases.find(p => p.name === phaseName);
+      if (ph) {
+        const inp = document.getElementById('logPct');
+        const rng = document.getElementById('logPctRange');
+        if (inp) inp.value = ph.pct;
+        if (rng) rng.value = ph.pct;
+      }
+    }
+
+    function handleStudentLogSubmit(e) {
+      e.preventDefault();
+      const g = STATE.groups[STATE.studentActiveGroupId] || STATE.groups.G1;
+      const prevOverall = getOverallPct(g);
+      const phaseName = document.getElementById('logPhase').value;
+      const newPct = Math.max(0, Math.min(100, Number(document.getElementById('logPct').value) || 0));
+      const status = document.getElementById('logStatus').value;
+      const note = document.getElementById('logNote').value.trim();
+      const ph = g.phases.find(p => p.name === phaseName);
+      if (ph) ph.pct = newPct;
+      const nextOverall = getOverallPct(g);
+      const diff = nextOverall - prevOverall;
+      const delta = (diff >= 0 ? '+' : '') + diff + '%';
+      g.logs.unshift({
+        id: 'L' + Date.now(),
+        date: 'Today',
+        author: 'Bala',
+        phase: phaseName,
+        pct: newPct,
+        overall: nextOverall,
+        delta,
+        status,
+        note,
+        link: 'log/today',
+      });
+      STATE.auditLogs.unshift({
+        time: 'Just now',
+        actor: 'Bala (22CSE018)',
+        role: 'Student',
+        action: `Logged ${phaseName} at ${newPct}% (${prevOverall}% → ${nextOverall}%)`,
+        target: `${g.id} · ${g.projectTitle}`,
+        tone: status === 'Blocked' ? 'red' : 'blue',
+      });
+      showToast(`Progress logged! Overall completion updated to ${nextOverall}%`, pctTone(nextOverall));
+      render();
+    }
+
+    function handleStudentQuickJoin(e) {
+      e.preventDefault();
+      const code = document.getElementById('quickJoinCode').value.trim().toUpperCase();
+      const match = Object.values(STATE.groups).find(g => g.code === code);
+      if (!match) {
+        showToast(`Invalid group code "${code}". Try PRG-4C9N or PRG-8L5T.`, 'red');
+        return;
+      }
+      if (!STATE.studentJoinedGroups.includes(match.id)) {
+        STATE.studentJoinedGroups.push(match.id);
+        match.students.push({ name: 'Bala', reg: '22CSE018', logs: 0, lastActive: 'Just joined', role: 'Member' });
+      }
+      STATE.studentActiveGroupId = match.id;
+      showToast(`Joined ${match.id} · ${match.projectTitle} (${match.guideName})!`, 'green');
+      go('student-dashboard');
+    }
+
+    function handleSaveProjectConfig(e) {
+      e.preventDefault();
+      const g = STATE.groups[STATE.studentActiveGroupId] || STATE.groups.G1;
+      g.projectTitle = document.getElementById('projTitle').value.trim();
+      g.dueDate = document.getElementById('projDue').value.trim();
+      g.abstract = document.getElementById('projAbs').value.trim();
+      g.techStack = document.getElementById('projStack').value.split(',').map(s => s.trim()).filter(Boolean);
+      g.phases.forEach((ph, i) => {
+        const v = Number(document.getElementById('pw_' + i)?.value);
+        if (v > 0) ph.weight = v;
+      });
+      showToast(`Project "${g.projectTitle}" updated on dashboard!`, 'green');
+      go('student-dashboard');
+    }
+
+    function toggleChecklist(groupId, fIdx, cIdx) {
+      const item = STATE.groups[groupId].feedbacks[fIdx].checklist[cIdx];
+      item.done = !item.done;
+      render();
+    }
+
+    function ackFeedback(groupId, fIdx) {
+      STATE.groups[groupId].feedbacks[fIdx].acknowledged = true;
+      showToast('Feedback acknowledged — Guide notified', 'green');
+      render();
+    }
+
+    /* =========================================================================
+       ROUTER & STUDIO CHROME SYNC
+       ========================================================================= */
+    const RENDERERS = {
+      'foundations': renderFoundations,
+      'auth-signin': renderAuthSignIn,
+      'auth-guide-first-login': renderAuthGuideFirstLogin,
+      'auth-guide-onboarding': renderAuthGuideOnboarding,
+      'auth-student-confirm': renderAuthStudentConfirm,
+      'admin-overview': renderAdminOverview,
+      'admin-guides': renderAdminGuides,
+      'admin-create-guide': renderAdminCreateGuide,
+      'admin-guide-detail': renderAdminGuideDetail,
+      'admin-analytics': renderAdminAnalytics,
+      'guide-workspace': renderGuideWorkspace,
+      'guide-create-group': renderGuideCreateGroup,
+      'guide-roster': renderGuideRoster,
+      'guide-reviews': renderGuideReviews,
+      'guide-profile': renderGuideProfile,
+      'student-dashboard': renderStudentDashboard,
+      'student-add-project': renderStudentAddProject,
+      'student-history': renderStudentHistory,
+      'student-feedback': renderStudentFeedback,
+      'student-groups': renderStudentGroups,
+    };
+
+    function go(screenId) {
+      if (!RENDERERS[screenId]) return;
+      STATE.currentScreen = screenId;
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function render() {
+      const fn = RENDERERS[STATE.currentScreen] || renderFoundations;
+      document.getElementById('appRoot').innerHTML = fn();
+
+      // Sync Studio selector & role pills
+      const sel = document.getElementById('screenSelector');
+      if (sel) sel.value = STATE.currentScreen;
+      document.querySelectorAll('.studio-pill').forEach(btn => {
+        const jump = btn.dataset.jump;
+        const active =
+          (jump === 'foundations' && STATE.currentScreen === 'foundations') ||
+          (jump === 'auth-signin' && STATE.currentScreen.startsWith('auth-')) ||
+          (jump === 'admin-overview' && STATE.currentScreen.startsWith('admin-')) ||
+          (jump === 'guide-workspace' && STATE.currentScreen.startsWith('guide-')) ||
+          (jump === 'student-dashboard' && STATE.currentScreen.startsWith('student-'));
+        btn.classList.toggle('active', active);
+      });
+    }
+
+    function initStudioControls() {
+      const sel = document.getElementById('screenSelector');
+      const grouped = {};
+      SCREENS.forEach(s => {
+        if (!grouped[s.group]) grouped[s.group] = [];
+        grouped[s.group].push(s);
+      });
+      sel.innerHTML = Object.entries(grouped).map(([grp, items]) => `
+        <optgroup label="${grp}">
+          ${items.map(s => `<option value="${s.id}">${s.code} · ${s.title}</option>`).join('')}
+        </optgroup>
+      `).join('');
+      sel.addEventListener('change', (e) => go(e.target.value));
+
+      document.querySelectorAll('.studio-pill').forEach(btn => {
+        btn.addEventListener('click', () => go(btn.dataset.jump));
+      });
+
+      document.getElementById('btnPrevScreen').addEventListener('click', () => {
+        const idx = SCREENS.findIndex(s => s.id === STATE.currentScreen);
+        go(SCREENS[(idx - 1 + SCREENS.length) % SCREENS.length].id);
+      });
+      document.getElementById('btnNextScreen').addEventListener('click', () => {
+        const idx = SCREENS.findIndex(s => s.id === STATE.currentScreen);
+        go(SCREENS[(idx + 1) % SCREENS.length].id);
+      });
+
+      const bar = document.getElementById('studioBar');
+      const reopen = document.getElementById('studioReopen');
+      document.getElementById('btnHideStudio').addEventListener('click', () => {
+        bar.classList.add('hidden');
+        reopen.classList.add('visible');
+      });
+      reopen.addEventListener('click', () => {
+        bar.classList.remove('hidden');
+        reopen.classList.remove('visible');
+      });
+
+      document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      });
+    }
+
+    initStudioControls();
+    render();
+  </script>
+</body>
+</html>
