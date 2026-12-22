@@ -24,6 +24,10 @@ class Settings:
         for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
         if origin.strip()
     ]
+    AUTH_ROUTE_HEX: str = os.getenv("AUTH_ROUTE_HEX", "e1a4c80b")
+    ADMIN_ROUTE_HEX: str = os.getenv("ADMIN_ROUTE_HEX", "7f3a9c12")
+    GUIDE_ROUTE_HEX: str = os.getenv("GUIDE_ROUTE_HEX", "4b8d0e5a")
+    STUDENT_ROUTE_HEX: str = os.getenv("STUDENT_ROUTE_HEX", "9c2e6f14")
 
 
 settings = Settings()

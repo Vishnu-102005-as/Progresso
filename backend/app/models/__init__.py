@@ -9,7 +9,9 @@ from app.models.entities import (
     ProgressLog,
     Project,
     ProjectPhase,
+    SessionAlias,
     User,
+    UserSession,
 )
 from app.models.enums import (
     JoinMethod,
@@ -33,7 +35,9 @@ __all__ = [
     "Project",
     "ProjectPhase",
     "ReviewStatus",
+    "SessionAlias",
     "User",
     "UserRole",
+    "UserSession",
     "UserStatus",
 ]
